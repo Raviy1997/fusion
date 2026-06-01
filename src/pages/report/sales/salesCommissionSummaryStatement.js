@@ -1,5 +1,5 @@
 import React, { useState, forwardRef, useEffect, useRef, useMemo } from 'react'
-import { Box, Button, Card, Grid, MenuItem, Typography, Chip } from '@mui/material'
+import { Box, Button, Card, Grid, MenuItem, Typography, Chip, CircularProgress } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import { useSalesReports } from 'src/hooks/reports/sales/useSales'
@@ -36,6 +36,7 @@ const generateMonthOptions = () => {
 const salesCommissionSummary = () => {
 
     const reports = useSalesReports()
+    const [pageLoading, setPageLoading] = useState(false)
     const { setLoading } = useSpinner()
     const router = useRouter()
     const containerRef = useRef(null)
@@ -51,8 +52,11 @@ const salesCommissionSummary = () => {
         reports.fetchSalesCommissionSummaryReportsInformation()
     }, [])
 
+    // useEffect(() => {
+    //     setLoading(reports.loading)
+    // }, [reports.loading])
     useEffect(() => {
-        setLoading(reports.loading)
+        setPageLoading(reports.loading)
     }, [reports.loading])
 
 
@@ -304,7 +308,12 @@ const salesCommissionSummary = () => {
             </Box>
 
 
-            <Grid className="reports-block custom-wrrpr" container spacing={1}>
+            <Grid className="reports-block custom-wrrpr" container spacing={1} sx={{ position: 'relative' }}>
+                {pageLoading && (
+                    <Box className="ModuleloaderV2">
+                        <CircularProgress color="warning" />
+                    </Box>
+                )}
                 <Grid item xs={12} sm={8} md={8} lg={6} sx={{ margin: '0 auto' }}>
                     <Card sx={{ padding: 5 }}>
                         <form onSubmit={handleSubmit(onSubmit)}>

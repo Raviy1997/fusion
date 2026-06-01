@@ -13,7 +13,8 @@ import {
     Radio,
     Checkbox,
     RadioGroup,
-    FormControl
+    FormControl,
+    CircularProgress
 } from '@mui/material'
 import { Icon } from '@iconify/react'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -217,7 +218,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         const filteredProducts = [parentProduct, ...lapiLockProducts]
         setCartItems(filteredProducts);
     }, [open, cartProducts, product]);
-
+    const [addOnLoading, setAddOnLoading] = useState(null);
     const handleClickOpenEditItem = async (partId, externalItem = null, mode = 'edit') => {
 
         let selectedItem = externalItem || cartItems.find(item => item.partId === partId);
@@ -798,93 +799,101 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
             return isNowUnlocked;
         });
     };
-
+    const [editItemLoading, setEditItemLoading] = useState(false);
+    const [saveLoading, setSaveLoading] = useState(false);
     const handleAddOrEditCartItem = async () => {
-        const productNum = llProductDetails?.num || '';
+        if (editItemLoading) return;
 
-        if (isSterile && !llProductDetails?.lot_num?.trim()) {
-            setLotError(true);
-            return;
-        }
+        try {
+            setEditItemLoading(true);
+            const productNum = llProductDetails?.num || '';
 
-        setLotError(false);
-
-        const inImplants = implantsProducts.some(item => item.product_num === productNum);
-        const inAddOns = allAddOns.some(item => item.code === productNum);
-
-        let item_type = 'Unknown';
-        if (inAddOns) {
-            item_type = 'Add-ons';
-        } else if (inImplants) {
-            item_type = 'Implant';
-        }
-
-
-        const newItem = {
-            product_type: 'LapiLock',
-            item_type: item_type,
-            partId: llProductDetails?.partId,
-            product_number: llProductDetails?.num,
-            product_name: llProductDetails?.description,
-            upc: llProductDetails?.upc,
-            qnt: Number(llProductDetails?.qnt),
-            image: llProductDetails?.image,
-            unit_price: Number(llProductDetails?.price),
-            availability: llProductDetails?.availability,
-            uom: llProductDetails?.uom,
-            note: '',
-            lot_num: llProductDetails?.lot_num || '',
-            total_price: Number(llProductDetails?.price) * Number(llProductDetails?.qnt),
-            default_unit_price: Number(llProductDetails?.default_unit_price).toFixed(2) || "0.00"
-        };
-
-        setCartItems(prevCartItems => {
-            const existingIndex = prevCartItems.findIndex(
-                item => item.product_number === newItem.product_number
-            );
-
-            if (editingItemId && existingIndex !== -1) {
-                const prev = prevCartItems[existingIndex];
-                const deltaQty = newItem.qnt - prev.qnt;
-
-                const updatedItem = {
-                    ...prev,
-                    qnt: newItem.qnt,
-                    unit_price: newItem.unit_price,
-                    lot_num: newItem.lot_num || prev.lot_num,
-                    note: newItem.note || prev.note,
-                    total_price: newItem.unit_price * newItem.qnt,
-                };
-
-                const updatedCart = [...prevCartItems];
-                updatedCart[existingIndex] = updatedItem;
-                return updatedCart;
+            if (isSterile && !llProductDetails?.lot_num?.trim()) {
+                setLotError(true);
+                return;
             }
 
-            if (!editingItemId && existingIndex !== -1) {
-                const prev = prevCartItems[existingIndex];
-                const updatedQty = prev.qnt + newItem.qnt;
+            setLotError(false);
 
-                const updatedItem = {
-                    ...prev,
-                    qnt: updatedQty,
-                    total_price: updatedQty * newItem.unit_price,
-                };
+            const inImplants = implantsProducts.some(item => item.product_num === productNum);
+            const inAddOns = allAddOns.some(item => item.code === productNum);
 
-                const updatedCart = [...prevCartItems];
-                updatedCart[existingIndex] = updatedItem;
-                return updatedCart;
+            let item_type = 'Unknown';
+            if (inAddOns) {
+                item_type = 'Add-ons';
+            } else if (inImplants) {
+                item_type = 'Implant';
             }
 
-            return [...prevCartItems, newItem];
-        });
 
-        setEditingItemId(null);
-        setEditQuantity(1);
-        setEditPrice('0.00');
-        setEditLot('');
-        handleClickCloseEditItem();
-        setSearchImplantTerm('');
+            const newItem = {
+                product_type: 'LapiLock',
+                item_type: item_type,
+                partId: llProductDetails?.partId,
+                product_number: llProductDetails?.num,
+                product_name: llProductDetails?.description,
+                upc: llProductDetails?.upc,
+                qnt: Number(llProductDetails?.qnt),
+                image: llProductDetails?.image,
+                unit_price: Number(llProductDetails?.price),
+                availability: llProductDetails?.availability,
+                uom: llProductDetails?.uom,
+                note: '',
+                lot_num: llProductDetails?.lot_num || '',
+                total_price: Number(llProductDetails?.price) * Number(llProductDetails?.qnt),
+                default_unit_price: Number(llProductDetails?.default_unit_price).toFixed(2) || "0.00"
+            };
+
+            setCartItems(prevCartItems => {
+                const existingIndex = prevCartItems.findIndex(
+                    item => item.product_number === newItem.product_number
+                );
+
+                if (editingItemId && existingIndex !== -1) {
+                    const prev = prevCartItems[existingIndex];
+                    const deltaQty = newItem.qnt - prev.qnt;
+
+                    const updatedItem = {
+                        ...prev,
+                        qnt: newItem.qnt,
+                        unit_price: newItem.unit_price,
+                        lot_num: newItem.lot_num || prev.lot_num,
+                        note: newItem.note || prev.note,
+                        total_price: newItem.unit_price * newItem.qnt,
+                    };
+
+                    const updatedCart = [...prevCartItems];
+                    updatedCart[existingIndex] = updatedItem;
+                    return updatedCart;
+                }
+
+                if (!editingItemId && existingIndex !== -1) {
+                    const prev = prevCartItems[existingIndex];
+                    const updatedQty = prev.qnt + newItem.qnt;
+
+                    const updatedItem = {
+                        ...prev,
+                        qnt: updatedQty,
+                        total_price: updatedQty * newItem.unit_price,
+                    };
+
+                    const updatedCart = [...prevCartItems];
+                    updatedCart[existingIndex] = updatedItem;
+                    return updatedCart;
+                }
+
+                return [...prevCartItems, newItem];
+            });
+
+            setEditingItemId(null);
+            setEditQuantity(1);
+            setEditPrice('0.00');
+            setEditLot('');
+            handleClickCloseEditItem();
+            setSearchImplantTerm('');
+        } finally {
+            setEditItemLoading(false);
+        }
     };
 
     const isAnyAddOnSelected = () => {
@@ -897,6 +906,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
     };
 
     const handleAdd = async () => {
+        if (saveLoading) return;
         const hasImplantItem = cartItems.some(item => item.item_type === "Implant");
         const hasAddOnItem = cartItems.some(item => item.item_type === "Add-ons");
 
@@ -909,17 +919,22 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         initialInvoiceFormatRef.current = null;
         hasEnteredFirstTwoRef.current = false;
         skipEffectRef.current = true;
-        onItemUpdated?.(cartItems);
+        try {
+            setSaveLoading(true);
+            onItemUpdated?.(cartItems);
 
-        const updatedCartItems = [...cartItems];
+            const updatedCartItems = [...cartItems];
 
-        const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType, soNum)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            if (router?.query?.so_num) {
-                billFacility.fetchEditItem(router?.query?.so_num)
+            const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType, soNum)
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                if (router?.query?.so_num) {
+                    billFacility.fetchEditItem(router?.query?.so_num)
+                }
+                billFacility.fetchBillFacilities()
+                handleCloseWithReset()
             }
-            billFacility.fetchBillFacilities()
-            handleCloseWithReset()
+        } finally {
+            setSaveLoading(false);
         }
 
     };
@@ -1032,15 +1047,19 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         setValue(code, checked, { shouldDirty: true, shouldValidate: true });
 
         if (checked) {
-            if (noneSelected) {
-                setNoneSelected(false);
-                setValue('none', false, { shouldDirty: true, shouldValidate: true });
+            try {
+                setAddOnLoading(code);
+                if (noneSelected) {
+                    setNoneSelected(false);
+                    setValue('none', false, { shouldDirty: true, shouldValidate: true });
+                }
+
+                setPendingAddOnCode(code);
+
+                await handleProductDetail(event, code);
+            } finally {
+                setAddOnLoading(null);
             }
-
-            setPendingAddOnCode(code);
-
-            await handleProductDetail(event, code);
-
             setOpenEditItem(true);
         } else {
             const item = cartItems.find(i => i.product_number === code);
@@ -1795,16 +1814,36 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                                                                 )}
                                                             </Box>
                                                         }
+                                                        // control={
+                                                        //     <Checkbox
+                                                        //         checked={!!addOnState[addOn.code]}
+                                                        //         onChange={(e) => {
+                                                        //             const checked = e.target.checked;
+                                                        //             field.onChange(checked);
+                                                        //             handleAddOnToggle(addOn.code, checked, e);
+                                                        //         }}
+                                                        //         sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                        //     />
+                                                        // }
                                                         control={
-                                                            <Checkbox
-                                                                checked={!!addOnState[addOn.code]}
-                                                                onChange={(e) => {
-                                                                    const checked = e.target.checked;
-                                                                    field.onChange(checked);
-                                                                    handleAddOnToggle(addOn.code, checked, e);
-                                                                }}
-                                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                                            />
+                                                            addOnLoading === addOn.code ? (
+                                                                <CircularProgress size={20} />
+                                                            ) : (
+                                                                <Checkbox
+                                                                    checked={!!addOnState[addOn.code]}
+                                                                    onChange={(e) => {
+                                                                        const checked = e.target.checked;
+                                                                        field.onChange(checked);
+                                                                        handleAddOnToggle(addOn.code, checked, e);
+                                                                    }}
+                                                                    sx={{
+                                                                        '& .MuiSvgIcon-root': {
+                                                                            color: 'black',
+                                                                            borderColor: 'black'
+                                                                        }
+                                                                    }}
+                                                                />
+                                                            )
                                                         }
                                                     />
                                                 )}
@@ -1844,7 +1883,14 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                     </Grid>
                 </DialogContent>
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained' color='warning' type='submit' onClick={handleAdd}>Save</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleAdd} disabled={saveLoading}> {saveLoading ? (
+                        <>
+                            <CircularProgress size={20} />
+                            Saving...
+                        </>
+                    ) : (
+                        "Save"
+                    )}</Button>
                 </DialogActions >
             </Dialog >
 
@@ -2043,7 +2089,16 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
 
                 </DialogContent>
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained' color='warning' type='submit' onClick={handleAddOrEditCartItem}> Save </Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleAddOrEditCartItem} disabled={editItemLoading}
+                    >
+                        {editItemLoading ? (
+                            <>
+                                <CircularProgress size={20} />
+                                Saving...
+                            </>
+                        ) : (
+                            "Save"
+                        )} </Button>
                 </DialogActions >
             </Dialog >
 

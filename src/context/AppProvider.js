@@ -7,6 +7,7 @@ import { FusionAddressProvider } from './settings/FusionAddressContext'
 import { NotificationProvider } from './settings/NotificationContext'
 import { FeaturedProductsProvider } from './settings/FeatureProductsContext'
 import { HospitalGroupProvider } from './settings/HospitalGroupContext'
+import { PricingRuleProvider } from './settings/PricingRuleContext'
 import { SpinnerProvider } from './SpinnerContext'
 import { RoyaltyReportProvider } from './settings/RoyaltyReportContext'
 import { TrayMinderProvider } from './trayMinder/TrayMinderContext'
@@ -47,61 +48,63 @@ const AppProvider = ({ children }) => {
                             <NotificationProvider>
                                 <FeaturedProductsProvider>
                                     <HospitalGroupProvider>
-                                        <RoyaltyReportProvider>
-                                            <TrayMinderProvider>
-                                                <RegionProvider>
-                                                    <ResourceCenterProvider>
-                                                        <SmsProvider>
-                                                            <FormsProvider>
-                                                                <LMRFeedbackProvider>
-                                                                    <UserRoleProvider>
-                                                                        <UsersProvider>
-                                                                            <MyFacilitiesProvider>
-                                                                                <CartProvider>
-                                                                                    <SalesOrdersProvider>
-                                                                                        <InventoryOrdersProvider>
-                                                                                            <SalesReportProvider>
-                                                                                                <CapCodesProvider>
-                                                                                                    <MyDistributorProvider>
-                                                                                                        <MyDoctorsProvider>
-                                                                                                            <DistributorsProvider>
-                                                                                                                <ProductCategoryDashboardProvider>
-                                                                                                                    <NationalAccountsMapProvider>
-                                                                                                                        <NationalAccountDashboardProvider>
-                                                                                                                            <DashboardAnalyticsProvider>
-                                                                                                                                <DivisionProvider>
-                                                                                                                                    <SyncCronsProvider>
-                                                                                                                                        <SterileKitsProvider>
-                                                                                                                                            <CycleCountProvider>
-                                                                                                                                                <PermissionsProvider>
-                                                                                                                                                    {children}
-                                                                                                                                                </PermissionsProvider>
-                                                                                                                                            </CycleCountProvider>
-                                                                                                                                        </SterileKitsProvider>
-                                                                                                                                    </SyncCronsProvider>
-                                                                                                                                </DivisionProvider>
-                                                                                                                            </DashboardAnalyticsProvider>
-                                                                                                                        </NationalAccountDashboardProvider>
-                                                                                                                    </NationalAccountsMapProvider>
-                                                                                                                </ProductCategoryDashboardProvider>
-                                                                                                            </DistributorsProvider>
-                                                                                                        </MyDoctorsProvider>
-                                                                                                    </MyDistributorProvider>
-                                                                                                </CapCodesProvider>
-                                                                                            </SalesReportProvider>
-                                                                                        </InventoryOrdersProvider>
-                                                                                    </SalesOrdersProvider>
-                                                                                </CartProvider>
-                                                                            </MyFacilitiesProvider>
-                                                                        </UsersProvider>
-                                                                    </UserRoleProvider>
-                                                                </LMRFeedbackProvider>
-                                                            </FormsProvider>
-                                                        </SmsProvider>
-                                                    </ResourceCenterProvider>
-                                                </RegionProvider>
-                                            </TrayMinderProvider>
-                                        </RoyaltyReportProvider>
+                                        <PricingRuleProvider>
+                                            <RoyaltyReportProvider>
+                                                <TrayMinderProvider>
+                                                    <RegionProvider>
+                                                        <ResourceCenterProvider>
+                                                            <SmsProvider>
+                                                                <FormsProvider>
+                                                                    <LMRFeedbackProvider>
+                                                                        <UserRoleProvider>
+                                                                            <UsersProvider>
+                                                                                <MyFacilitiesProvider>
+                                                                                    <CartProvider>
+                                                                                        <SalesOrdersProvider>
+                                                                                            <InventoryOrdersProvider>
+                                                                                                <SalesReportProvider>
+                                                                                                    <CapCodesProvider>
+                                                                                                        <MyDistributorProvider>
+                                                                                                            <MyDoctorsProvider>
+                                                                                                                <DistributorsProvider>
+                                                                                                                    <ProductCategoryDashboardProvider>
+                                                                                                                        <NationalAccountsMapProvider>
+                                                                                                                            <NationalAccountDashboardProvider>
+                                                                                                                                <DashboardAnalyticsProvider>
+                                                                                                                                    <DivisionProvider>
+                                                                                                                                        <SyncCronsProvider>
+                                                                                                                                            <SterileKitsProvider>
+                                                                                                                                                <CycleCountProvider>
+                                                                                                                                                    <PermissionsProvider>
+                                                                                                                                                        {children}
+                                                                                                                                                    </PermissionsProvider>
+                                                                                                                                                </CycleCountProvider>
+                                                                                                                                            </SterileKitsProvider>
+                                                                                                                                        </SyncCronsProvider>
+                                                                                                                                    </DivisionProvider>
+                                                                                                                                </DashboardAnalyticsProvider>
+                                                                                                                            </NationalAccountDashboardProvider>
+                                                                                                                        </NationalAccountsMapProvider>
+                                                                                                                    </ProductCategoryDashboardProvider>
+                                                                                                                </DistributorsProvider>
+                                                                                                            </MyDoctorsProvider>
+                                                                                                        </MyDistributorProvider>
+                                                                                                    </CapCodesProvider>
+                                                                                                </SalesReportProvider>
+                                                                                            </InventoryOrdersProvider>
+                                                                                        </SalesOrdersProvider>
+                                                                                    </CartProvider>
+                                                                                </MyFacilitiesProvider>
+                                                                            </UsersProvider>
+                                                                        </UserRoleProvider>
+                                                                    </LMRFeedbackProvider>
+                                                                </FormsProvider>
+                                                            </SmsProvider>
+                                                        </ResourceCenterProvider>
+                                                    </RegionProvider>
+                                                </TrayMinderProvider>
+                                            </RoyaltyReportProvider>
+                                        </PricingRuleProvider>
                                     </HospitalGroupProvider>
                                 </FeaturedProductsProvider>
                             </NotificationProvider>

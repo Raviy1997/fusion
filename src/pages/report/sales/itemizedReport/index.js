@@ -576,7 +576,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                                 </tbody>
                             </table>
                             <div style={tableContentSec} className='tableContentSec'>
-                                {reports?.length > 0 ? (
+                                {!reportLoading && reports?.length > 0 ? (
                                     <table style={tableContent} className="tableContent">
                                         <thead style={headerbg}>
                                             <tr>
@@ -637,9 +637,9 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                                         </tbody>
 
                                     </table>
-                                ) : (
+                                ) : !reportLoading ? (
                                     <h4 style={center}>No data available</h4>
-                                )}
+                                ) : null}
                             </div>
                         </>
                     ) : (
@@ -657,7 +657,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                         }}
                         ref={pdfRef}
                     >
-                        <ItemizedSalesPdfContent responseData={responseData} />
+                        <ItemizedSalesPdfContent reportLoading={reportLoading} responseData={responseData} />
                     </Box>
                 )}
 

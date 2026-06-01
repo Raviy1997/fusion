@@ -41,19 +41,38 @@ const index = () => {
     const { addedProducts } = useCart();
     const isFirstRun = useRef(true);
     const permissions = useWidgetPermissions()
-
+    const [salesLoading, setSalesLoading] = useState(null);
+    const [inventoryLoading, setInventoryLoading] = useState(null);
     // useEffect(() => {
     //     setPageLoading(productsArray.loading)
     //     // setLoading(productsArray.loading)
     // }, [productsArray.loading])
+    // useEffect(() => {
+    //     const isModalOpen = openAddItem || openDetailItem;
+
+    //     const isLoading = productsArray.loading && !isModalOpen;
+
+    //     setPageLoading(isLoading);
+    // }, [productsArray.loading, openAddItem, openDetailItem]);
     useEffect(() => {
-        const isModalOpen = openAddItem || openDetailItem;
+        if (
+            salesLoading !== null ||
+            inventoryLoading !== null ||
+            openAddItem ||
+            openDetailItem
+        ) {
+            setPageLoading(false);
+            return;
+        }
 
-        const isLoading = productsArray.loading && !isModalOpen;
-
-        setPageLoading(isLoading);
-    }, [productsArray.loading, openAddItem, openDetailItem]);
-
+        setPageLoading(productsArray.loading);
+    }, [
+        productsArray.loading,
+        salesLoading,
+        inventoryLoading,
+        openAddItem,
+        openDetailItem
+    ]);
     useEffect(() => {
         productsArray.fetchProducts()
     }, [])
@@ -198,64 +217,75 @@ const index = () => {
 
 
     const handleToSalesOrder = async (partNumber, partId) => {
-        const isAlreadyAdded = cartAddedProducts.some(p => parseInt(p.partId) === parseInt(partId));
+        try {
+            setSalesLoading(partId);
+            const isAlreadyAdded = cartAddedProducts.some(p => parseInt(p.partId) === parseInt(partId));
 
-        if (isAlreadyAdded) {
-            toast.error(
-                <>
-                    Duplicate Item Detected. <br /> Item already added into the cart.
-                </>
+            if (isAlreadyAdded) {
+                toast.error(
+                    <>
+                        Duplicate Item Detected. <br /> Item already added into the cart.
+                    </>
+                );
+                return;
+            }
+
+
+            const isPartNumberLapiLock = lapiLockProducts.includes(partNumber);
+            const cartHasItems = cartAddedProducts.length > 0;
+            const cartHasOnlyNonLapiLock = cartAddedProducts.some(
+                product => !lapiLockProducts.includes(product.product_number)
             );
-            return;
-        }
 
-
-        const isPartNumberLapiLock = lapiLockProducts.includes(partNumber);
-        const cartHasItems = cartAddedProducts.length > 0;
-        const cartHasOnlyNonLapiLock = cartAddedProducts.some(
-            product => !lapiLockProducts.includes(product.product_number)
-        );
-
-        if (isPartNumberLapiLock && cartHasItems && cartHasOnlyNonLapiLock) {
-            toast.custom((t) => (
-                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
-                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
-                    <Box className="warning-content">
-                        <strong>Conflicting Items Detected</strong>
-                        <br />
-                        You cannot add a LapiLock item to your Sales Order because it currently contains non-LapiLock items. Please clear your cart, add the LapiLock item first, and then proceed to add other parts.
+            if (isPartNumberLapiLock && cartHasItems && cartHasOnlyNonLapiLock) {
+                toast.custom((t) => (
+                    <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+                        <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+                        <Box className="warning-content">
+                            <strong>Conflicting Items Detected</strong>
+                            <br />
+                            You cannot add a LapiLock item to your Sales Order because it currently contains non-LapiLock items. Please clear your cart, add the LapiLock item first, and then proceed to add other parts.
+                        </Box>
                     </Box>
-                </Box>
-            ), { duration: 3000 });
-            return;
-        }
+                ), { duration: 3000 });
+                return;
+            }
 
-        const res = await productsArray.fetchProductInformation(partNumber)
-        if (res.messageCode === 200) {
-            // const newProduct = res?.data?.product;
-            setProductDetails(res?.data)
-            setFlag(false)
-            handleClickOpenAddItem()
-            // if (newProduct) {
-            //     handleClickOpenAddItem();
-            //     setSelectedProducts((prev) => [...prev, newProduct]);
-            // }
+            const res = await productsArray.fetchProductInformation(partNumber)
+            if (res.messageCode === 200 && res?.messageType === 'success') {
+                // const newProduct = res?.data?.product;
+                setProductDetails(res?.data)
+                setFlag(false)
+                handleClickOpenAddItem()
+                // if (newProduct) {
+                //     handleClickOpenAddItem();
+                //     setSelectedProducts((prev) => [...prev, newProduct]);
+                // }
+            }
+        } finally {
+            setSalesLoading(null);
         }
     }
 
     const handleToInventoryOrder = async (partNumber, partID, image, description) => {
-        const updatedData = {
-            cart_type: 'cart',
-            product_number: partNumber,
-            partId: partID,
-            product_image: image,
-            description: description,
-        }
+        try {
+            setInventoryLoading(partID);
 
-        const res = await productsArray.addToCartProduct(updatedData)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            const updatedData = {
+                cart_type: 'cart',
+                product_number: partNumber,
+                partId: partID,
+                product_image: image,
+                description: description,
+            }
 
-            // handleAddToCartWithTracking(updatedData);
+            const res = await productsArray.addToCartProduct(updatedData)
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+
+                // handleAddToCartWithTracking(updatedData);
+            }
+        } finally {
+            setInventoryLoading(null);
         }
     }
 
@@ -355,7 +385,7 @@ const index = () => {
 
             {productsData.length > 0 &&
                 <Box className="product-grid-sec" sx={{ flexGrow: 1, mt: 4 }}>
-                    {pageLoading && (
+                    {pageLoading && !openAddItem && !openDetailItem && (
                         <Box className="ModuleloaderV2"  >
                             <CircularProgress />
                         </Box>
@@ -520,10 +550,19 @@ const index = () => {
                                                 </CardContent>
                                                 <CardActions className="poduct-action" sx={{ px: 2, pb: 2, pt: 0, }}>
                                                     {isToSalesOrderActionPermission &&
-                                                        <Button className="primary-btn" fullWidth sx={{ backgroundColor: '#fdb615', color: '#fff', fontSize: '10px' }} onClick={() => handleToSalesOrder(product?.partNum, product?.partId)}>+ TO SALES ORDER</Button>
+                                                        <Button className="primary-btn"
+                                                            disabled={salesLoading === product?.partId} fullWidth sx={{ backgroundColor: '#fdb615', color: '#fff', fontSize: '10px' }} onClick={() => handleToSalesOrder(product?.partNum, product?.partId)}> {salesLoading === product?.partId ? (
+                                                                <CircularProgress size={18} color="inherit" />
+                                                            ) : (
+                                                                '+ TO SALES ORDER'
+                                                            )}</Button>
                                                     }
                                                     {isToInventoryOrderActionPermission &&
-                                                        <Button className="secondary-btn" fullWidth sx={{ backgroundColor: '#F6F6F6', color: '#000', fontSize: '10px' }} onClick={() => handleToInventoryOrder(product?.partNum, product?.partId, product?.imageThumbnail, product?.description)}>+ TO INVENTORY ORDER</Button>
+                                                        <Button className="secondary-btn" disabled={inventoryLoading === product?.partId} fullWidth sx={{ backgroundColor: '#F6F6F6', color: '#000', fontSize: '10px' }} onClick={() => handleToInventoryOrder(product?.partNum, product?.partId, product?.imageThumbnail, product?.description)}>  {inventoryLoading === product?.partId ? (
+                                                            <CircularProgress size={18} color="inherit" />
+                                                        ) : (
+                                                            '+ TO INVENTORY ORDER'
+                                                        )}</Button>
                                                     }
                                                 </CardActions>
                                             </Card>

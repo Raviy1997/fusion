@@ -657,7 +657,7 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
     return (
         <>
-            {(pdfLoading || reportLoading) && <Spinner />}
+            {/* {(pdfLoading || reportLoading) && <Spinner />} */}
             {/* <div
                 // ref={scrollContainerRef}
                 style={{ maxHeight: '95vh', overflowY: 'auto' }}
@@ -723,7 +723,11 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
 
                     <div style={tableContentSec} className="tableContentSec">
-                        {rows?.length > 0 ? (
+                        {reportLoading ? (
+                            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+                                <Spinner />
+                            </Box>
+                        ) : rows?.length > 0 ? (
                             <table style={tableContent} className="tableContent">
                                 <thead style={headerbg}>
                                     <tr>
@@ -814,16 +818,11 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                     </tr>
                                 </tfoot>
                             </table>
-                        ) :
-                            (
-
-                                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
-                                    <h4>
-                                        No order available.
-                                    </h4>
-                                </Box>
-
-                            )}
+                        ) : (
+                            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+                                <h4>No order available.</h4>
+                            </Box>
+                        )}
                     </div>
 
 

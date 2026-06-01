@@ -451,7 +451,8 @@ const billFacilityConfirm = () => {
             handleSubmitOrder(lmrFeedback)
         }
     }
-
+    const [saveLoading, setSaveLoading] = useState(false)
+    const [submitLoading, setSubmitLoading] = useState(false)
     const handleUnderstandClick = () => {
         setFormData(prev => ({
             ...prev,
@@ -478,11 +479,16 @@ const billFacilityConfirm = () => {
     }, [openCustomerSignature, signatureData]);
 
 
-    useEffect(() => {
-        const isLoading = billFacility.loading || inventory.loading
-        setLoading(isLoading)
-    }, [billFacility.loading, inventory.loading, setLoading])
-
+    // useEffect(() => {
+    //     const isLoading = billFacility.loading || inventory.loading
+    //     setLoading(isLoading)
+    // }, [billFacility.loading, inventory.loading, setLoading])
+    // useEffect(() => {
+    //     if (!saveProgressClicked) {
+    //         const isLoading = billFacility.loading || inventory.loading
+    //         setLoading(isLoading)
+    //     }
+    // }, [billFacility.loading, inventory.loading, setLoading, saveProgressClicked])
     useEffect(() => {
         const data = sessionStorage.getItem('billFacilityData')
         if (data) {
@@ -690,6 +696,7 @@ const billFacilityConfirm = () => {
     }, [responseData])
 
     const handleClickSaveProgress = (override = false, isSaveProgress = false) => {
+
         if (responseData?.is_so_items_has_LMR_implant === 1) {
             const lmrItem = cartItems.filter(item =>
                 item.product_name?.toUpperCase().endsWith("(LMR)")
@@ -796,6 +803,7 @@ const billFacilityConfirm = () => {
     }
 
     const handleClickSubmit = () => {
+
         if (responseData.is_so_items_has_LMR_implant === 1) {
             const lmrItem = cartItems.filter(item =>
                 item.product_name?.toUpperCase().endsWith("(LMR)")
@@ -824,179 +832,192 @@ const billFacilityConfirm = () => {
         }
 
         handleSubmitOrder(lmrFeedback)
+
     }
 
     const handleSaveProgress = async (feedback = {}, override = false, isSaveProgress = false) => {
-        setDisabledButton(true)
-        const res = await billFacility.saveOrderInBillFacilityConfirm({
-            customer_number: responseData?.customer_number,
-            submission_type: responseData?.submission_type,
-            so_sales_rep_id: responseData?.so_sales_rep_id,
-            so_sales_rep_username: responseData?.so_sales_rep_username,
-            is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,
-            is_item_has_override_price_request: responseData?.is_item_has_override_price_request || 'No',
-            is_so_items_has_LMR_implant: formData?.is_so_items_has_LMR_implant,
-            facility_po: formData?.facilityPoNumber || '',
-            tray_number: formData?.trayNumber || '',
-            date_of_surgery: formData?.dateOfSurgery && format(formData?.dateOfSurgery, 'MM/dd/yyyy') || '',
-            physician_name: formData?.doctor?.id || '',
-            patient_number: formData?.patientDetails || '',
-            internal_note: formData?.noteToBilling || '',
-            signature: signatureData || '',
-            external_note: formData?.noteToFacility || '',
-            billTo: {
-                name: billToAddress?.Attn || '',
-                address: billToAddress?.Street || '',
-                city: billToAddress?.City || '',
-                state: billToAddress?.State || '',
-                zipcode: billToAddress?.Zip || '',
-                country: billToAddress?.Country || ''
-            },
-            shipTo: {
-                name: shipToAddress?.Attn || '',
-                address: shipToAddress?.Street || '',
-                city: shipToAddress?.City || '',
-                state: shipToAddress?.State || '',
-                zipcode: shipToAddress?.Zip || '',
-                country: shipToAddress?.Country || ''
-            },
-            order_items: cartItems,
-            is_bill_shipping_handling: formData?.is_bill_shipping_handling,
-            bill_shipping_handling_price: shippingPrice || '',
-            is_bill_processing: formData?.is_bill_processing,
-            bill_processing_price: processingPrice || '',
-            so_num: responseData?.so_num || '',
-            doctor_satisfaction: feedback?.satisfaction || '',
-            lmr_comments: feedback?.comments || '',
-            invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
-            ...(pendingFloorOverride || pendingFloorOverrideRef.current ? {
-                btn_type: 'Submit-Floor-Override-Request',
-                floor_override_reason: sessionStorage.getItem('floorOverrideReason') || floorOverrideReason || pendingFloorOverrideReason,
-            } : {
-                btn_type: isSaveProgress ? 'Save-Progress' : 'Submit-Override-Request',
-            }),
-            surgeryTypes: formData?.surgeryTypes,
-            division_id: responseData?.division_id || '',
-            fusion_facility_id: responseData?.fusion_facility_id || '',
-        })
+        setSaveLoading(true)
+        try {
+            setDisabledButton(true)
+            const res = await billFacility.saveOrderInBillFacilityConfirm({
+                customer_number: responseData?.customer_number,
+                submission_type: responseData?.submission_type,
+                so_sales_rep_id: responseData?.so_sales_rep_id,
+                so_sales_rep_username: responseData?.so_sales_rep_username,
+                is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,
+                is_item_has_override_price_request: responseData?.is_item_has_override_price_request || 'No',
+                is_so_items_has_LMR_implant: formData?.is_so_items_has_LMR_implant,
+                facility_po: formData?.facilityPoNumber || '',
+                tray_number: formData?.trayNumber || '',
+                date_of_surgery: formData?.dateOfSurgery && format(formData?.dateOfSurgery, 'MM/dd/yyyy') || '',
+                physician_name: formData?.doctor?.id || '',
+                patient_number: formData?.patientDetails || '',
+                internal_note: formData?.noteToBilling || '',
+                signature: signatureData || '',
+                external_note: formData?.noteToFacility || '',
+                billTo: {
+                    name: billToAddress?.Attn || '',
+                    address: billToAddress?.Street || '',
+                    city: billToAddress?.City || '',
+                    state: billToAddress?.State || '',
+                    zipcode: billToAddress?.Zip || '',
+                    country: billToAddress?.Country || ''
+                },
+                shipTo: {
+                    name: shipToAddress?.Attn || '',
+                    address: shipToAddress?.Street || '',
+                    city: shipToAddress?.City || '',
+                    state: shipToAddress?.State || '',
+                    zipcode: shipToAddress?.Zip || '',
+                    country: shipToAddress?.Country || ''
+                },
+                order_items: cartItems,
+                is_bill_shipping_handling: formData?.is_bill_shipping_handling,
+                bill_shipping_handling_price: shippingPrice || '',
+                is_bill_processing: formData?.is_bill_processing,
+                bill_processing_price: processingPrice || '',
+                so_num: responseData?.so_num || '',
+                doctor_satisfaction: feedback?.satisfaction || '',
+                lmr_comments: feedback?.comments || '',
+                invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
+                ...(pendingFloorOverride || pendingFloorOverrideRef.current ? {
+                    btn_type: 'Submit-Floor-Override-Request',
+                    floor_override_reason: sessionStorage.getItem('floorOverrideReason') || floorOverrideReason || pendingFloorOverrideReason,
+                } : {
+                    btn_type: isSaveProgress ? 'Save-Progress' : 'Submit-Override-Request',
+                }),
+                surgeryTypes: formData?.surgeryTypes,
+                division_id: responseData?.division_id || '',
+                fusion_facility_id: responseData?.fusion_facility_id || '',
+            })
 
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            // if (isItemHasToplockProduct) {
-            //     setPendingRes(res)
-            //     setToplockSource('saveProgress')
-            //     handleClickOpenTopLockWarningModal()
-            //     return
-            // }
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                // if (isItemHasToplockProduct) {
+                //     setPendingRes(res)
+                //     setToplockSource('saveProgress')
+                //     handleClickOpenTopLockWarningModal()
+                //     return
+                // }
 
-            await billFacility.fetchBillFacilities()
-            localStorage.setItem('addedProducts', JSON.stringify([]))
-            sessionStorage.removeItem('billFacilityData');
-            updateCartCounts()
-            localStorage.removeItem("selectedFacility");
-            if (!isItemsHasOnlyToplockProduct && res?.data?.is_restock_needed === 1) {
-                const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
-                if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
-                    sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
-                    route.push('/inventory/restockRequestInventoryConfirmation/')
+                await billFacility.fetchBillFacilities()
+                localStorage.setItem('addedProducts', JSON.stringify([]))
+                sessionStorage.removeItem('billFacilityData');
+                updateCartCounts()
+                localStorage.removeItem("selectedFacility");
+                if (!isItemsHasOnlyToplockProduct && res?.data?.is_restock_needed === 1) {
+                    const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
+                    if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
+                        sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
+                        route.push('/inventory/restockRequestInventoryConfirmation/')
+                        setDisabledButton(false)
+                    }
+                } else {
+                    if (formData?.is_item_has_override_price_request === 'Yes' && !isSaveProgress) {
+                        route.push('/sales/orders-without-po/')
+                    } else {
+                        route.push('/sales/orders-without-po/')
+                    }
                     setDisabledButton(false)
                 }
-            } else {
-                if (formData?.is_item_has_override_price_request === 'Yes' && !isSaveProgress) {
-                    route.push('/sales/orders-without-po/')
-                } else {
-                    route.push('/sales/orders-without-po/')
-                }
-                setDisabledButton(false)
-            }
 
+            }
+        } finally {
+
+            setSaveLoading(false)
         }
     }
 
     const handleSubmitOrder = async (feedback = {}) => {
-        if (pendingFloorOverride || pendingFloorOverrideRef.current) {
-            await handleSaveProgress(feedback, false, false)
+        setSubmitLoading(true)
+        try {
+            if (pendingFloorOverride || pendingFloorOverrideRef.current) {
+                await handleSaveProgress(feedback, false, false)
 
-            return
-        }
-        setDisabledButton(true)
-        const res = await billFacility.createOrderInBillFacilityConfirm({
-            customer_number: responseData?.customer_number,
-            submission_type: responseData?.submission_type,
-            so_sales_rep_id: responseData?.so_sales_rep_id,
-            so_sales_rep_username: responseData.so_sales_rep_username,
-            is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,
-            is_item_has_override_price_request: responseData?.is_item_has_override_price_request || 'No',
-            is_so_items_has_LMR_implant: formData?.is_so_items_has_LMR_implant,
-            facility_po: formData?.facilityPoNumber || '',
-            tray_number: formData?.trayNumber || '',
-            date_of_surgery: formData?.dateOfSurgery
-                ? format(new Date(formData.dateOfSurgery), 'MM/dd/yyyy')
-                : '',
-            physician_name: formData?.doctor?.id || '',
-            patient_number: formData?.patientDetails || '',
-            internal_note: formData?.noteToBilling || '',
-            signature: signatureData || '',
-            external_note: formData?.noteToFacility || '',
-            billTo: {
-                name: billToAddress?.Attn || '',
-                address: billToAddress?.Street || '',
-                city: billToAddress?.City || '',
-                state: billToAddress?.State || '',
-                zipcode: billToAddress?.Zip || '',
-                country: billToAddress?.Country || ''
-            },
-            shipTo: {
-                name: shipToAddress?.Attn || '',
-                address: shipToAddress?.Street || '',
-                city: shipToAddress?.City || '',
-                state: shipToAddress?.State || '',
-                zipcode: shipToAddress?.Zip || '',
-                country: shipToAddress?.Country || ''
-            },
-            order_items: cartItems,
-            is_bill_shipping_handling: formData?.is_bill_shipping_handling,
-            bill_shipping_handling_price: shippingPrice || '',
-            is_bill_processing: formData?.is_bill_processing,
-            bill_processing_price: processingPrice || '',
-            so_num: responseData?.so_num || '',
-            doctor_satisfaction: feedback?.satisfaction || '',
-            lmr_comments: feedback?.comments || '',
-            invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
-            surgeryTypes: formData?.surgeryTypes,
-            division_id: responseData?.division_id || '',
-            fusion_facility_id: responseData?.fusion_facility_id || '',
-
-            // btn_type: 'Save-Progress'
-        })
-
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            // if (isItemHasToplockProduct) {
-            //     setPendingRes(res)
-            //     setToplockSource('submitOrder')
-            //     handleClickOpenTopLockWarningModal()
-            //     return
-            // }
-
-            await billFacility.fetchBillFacilities()
-            localStorage.setItem('addedProducts', JSON.stringify([]))
-            sessionStorage.removeItem('billFacilityData');
-            localStorage.removeItem("selectedFacility");
-            updateCartCounts()
-            if (!isItemsHasOnlyToplockProduct && res?.data?.is_restock_needed === 1) {
-                const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
-                if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
-                    sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
-                    setDisabledButton(false)
-                    route.push('/inventory/restockRequestInventoryConfirmation/')
-                }
-            } else {
-                if (responseData?.is_item_has_override_price_request === 'Yes') {
-                    route.push('/sales/orders-without-po')
-                } else {
-                    route.push('/sales/orders-with-po')
-                }
-                setDisabledButton(false)
+                return
             }
+            setDisabledButton(true)
+            const res = await billFacility.createOrderInBillFacilityConfirm({
+                customer_number: responseData?.customer_number,
+                submission_type: responseData?.submission_type,
+                so_sales_rep_id: responseData?.so_sales_rep_id,
+                so_sales_rep_username: responseData.so_sales_rep_username,
+                is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,
+                is_item_has_override_price_request: responseData?.is_item_has_override_price_request || 'No',
+                is_so_items_has_LMR_implant: formData?.is_so_items_has_LMR_implant,
+                facility_po: formData?.facilityPoNumber || '',
+                tray_number: formData?.trayNumber || '',
+                date_of_surgery: formData?.dateOfSurgery
+                    ? format(new Date(formData.dateOfSurgery), 'MM/dd/yyyy')
+                    : '',
+                physician_name: formData?.doctor?.id || '',
+                patient_number: formData?.patientDetails || '',
+                internal_note: formData?.noteToBilling || '',
+                signature: signatureData || '',
+                external_note: formData?.noteToFacility || '',
+                billTo: {
+                    name: billToAddress?.Attn || '',
+                    address: billToAddress?.Street || '',
+                    city: billToAddress?.City || '',
+                    state: billToAddress?.State || '',
+                    zipcode: billToAddress?.Zip || '',
+                    country: billToAddress?.Country || ''
+                },
+                shipTo: {
+                    name: shipToAddress?.Attn || '',
+                    address: shipToAddress?.Street || '',
+                    city: shipToAddress?.City || '',
+                    state: shipToAddress?.State || '',
+                    zipcode: shipToAddress?.Zip || '',
+                    country: shipToAddress?.Country || ''
+                },
+                order_items: cartItems,
+                is_bill_shipping_handling: formData?.is_bill_shipping_handling,
+                bill_shipping_handling_price: shippingPrice || '',
+                is_bill_processing: formData?.is_bill_processing,
+                bill_processing_price: processingPrice || '',
+                so_num: responseData?.so_num || '',
+                doctor_satisfaction: feedback?.satisfaction || '',
+                lmr_comments: feedback?.comments || '',
+                invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
+                surgeryTypes: formData?.surgeryTypes,
+                division_id: responseData?.division_id || '',
+                fusion_facility_id: responseData?.fusion_facility_id || '',
+
+                // btn_type: 'Save-Progress'
+            })
+
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                // if (isItemHasToplockProduct) {
+                //     setPendingRes(res)
+                //     setToplockSource('submitOrder')
+                //     handleClickOpenTopLockWarningModal()
+                //     return
+                // }
+
+                await billFacility.fetchBillFacilities()
+                localStorage.setItem('addedProducts', JSON.stringify([]))
+                sessionStorage.removeItem('billFacilityData');
+                localStorage.removeItem("selectedFacility");
+                updateCartCounts()
+                if (!isItemsHasOnlyToplockProduct && res?.data?.is_restock_needed === 1) {
+                    const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
+                    if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
+                        sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
+                        setDisabledButton(false)
+                        route.push('/inventory/restockRequestInventoryConfirmation/')
+                    }
+                } else {
+                    if (responseData?.is_item_has_override_price_request === 'Yes') {
+                        route.push('/sales/orders-without-po')
+                    } else {
+                        route.push('/sales/orders-with-po')
+                    }
+                    setDisabledButton(false)
+                }
+            }
+        } finally {
+
+            setSubmitLoading(false)
         }
     }
 
@@ -1784,13 +1805,6 @@ const billFacilityConfirm = () => {
                                             const isLapiLocked = lapilockWithCapCodes.includes(item.product_number);
 
                                             if (submissionType === "LapiLock_Yes" || submissionType === "Normal" || submissionType === "PBCI") {
-                                                if (
-                                                    item?.product_type === 'Sterile' &&
-                                                    item?.item_type === 'Implant' &&
-                                                    item?.is_included_on_facility_invoice === false
-                                                ) {
-                                                    return null;
-                                                }
                                                 return (
                                                     <tr key={index}>
                                                         <td>
@@ -1848,13 +1862,6 @@ const billFacilityConfirm = () => {
                                                 }
 
                                             } else if (!isLapiLocked) {
-                                                if (
-                                                    item?.product_type === 'Sterile' &&
-                                                    item?.item_type === 'Implant' &&
-                                                    item?.is_included_on_facility_invoice === false
-                                                ) {
-                                                    return null;
-                                                }
                                                 return (
                                                     <tr key={index}>
                                                         <td>
@@ -1961,6 +1968,7 @@ const billFacilityConfirm = () => {
                                     {/* <Button variant="outlined" onClick={() => handleClickSaveProgress(false)}>Save Progress</Button> */}
                                     <SaveProgressButton
                                         className={isFormValid() ? 'after' : 'before'}
+                                        disabled={disabledButton || saveLoading || submitLoading}
                                         onClick={() => {
                                             setSaveProgressClicked(true)
 
@@ -1969,7 +1977,11 @@ const billFacilityConfirm = () => {
                                             handleClickSaveProgress(false, true)
                                         }}
                                     >
-                                        Save Progress
+                                        {saveLoading ? (
+                                            <>  <CircularProgress size={20} color="inherit" /> Saving Progress</>
+                                        ) : (
+                                            "Save Progress"
+                                        )}
                                     </SaveProgressButton>
                                     {responseData?.is_item_has_override_price_request === 'Yes' && !pendingFloorOverride && !pendingFloorOverrideRef.current && responseData?.my_role_id !== 1 && responseData?.my_role_id != 16 ? (
                                         <SubmitOrderButton
@@ -1986,13 +1998,22 @@ const billFacilityConfirm = () => {
                                     ) : (
                                         <SubmitOrderButton
                                             className={isFormValid() ? 'after' : 'before'}
-                                            disabled={!isFormValid() || disabledButton}
+                                            disabled={!isFormValid() || disabledButton || saveLoading || submitLoading}
                                             onClick={() => {
                                                 handleClickSubmit()
                                                 setActionType('submit')
                                             }}
                                         >
-                                            {pendingFloorOverride ? 'Send for Floor Price Review' : 'Submit Order'}
+                                            {submitLoading ? (
+                                                <>
+                                                    <CircularProgress size={20} color="inherit" />
+                                                    Submitting
+                                                </>
+                                            ) : (
+                                                pendingFloorOverride
+                                                    ? 'Send for Floor Price Review'
+                                                    : 'Submit Order'
+                                            )}
                                         </SubmitOrderButton>
                                     )}
 

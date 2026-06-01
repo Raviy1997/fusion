@@ -2440,6 +2440,8 @@ const index = () => {
     },
     {
       flex: 0.175,
+      align: 'left',
+      headerAlign: 'left',
       field: 'last_year_sales',
       headerName: distriYoyDownHeaders.ly,
       type: 'number',
@@ -2455,6 +2457,8 @@ const index = () => {
     },
     {
       flex: 0.175,
+      align: 'left',
+      headerAlign: 'left',
       field: 'current_year_sales',
       headerName: distriYoyDownHeaders.cy,
       type: 'number',
@@ -2533,6 +2537,8 @@ const index = () => {
     },
     {
       flex: 0.175,
+      align: 'left',
+      headerAlign: 'left',
       field: 'last_year_sales',
       headerName: distriYoyUpHeaders.ly,
       type: 'number',
@@ -2545,6 +2551,8 @@ const index = () => {
     },
     {
       flex: 0.175,
+      align: 'left',
+      headerAlign: 'left',
       field: 'current_year_sales',
       headerName: distriYoyUpHeaders.cy,
       type: 'number',
@@ -2607,6 +2615,8 @@ const index = () => {
     },
     {
       flex: 0.175,
+      align: 'left',
+      headerAlign: 'left',
       field: 'last_month_sales',
       headerName: distriMomDownHeaders.lm,
       type: 'number',
@@ -2619,6 +2629,8 @@ const index = () => {
     },
     {
       flex: 0.175,
+      align: 'left',
+      headerAlign: 'left',
       field: 'current_month_sales',
       headerName: distriMomDownHeaders.cm,
       type: 'number',
@@ -2686,6 +2698,8 @@ const index = () => {
     },
     {
       flex: 0.175,
+      align: 'left',
+      headerAlign: 'left',
       field: 'last_month_sales',
       headerName: distriMomUpHeaders.lm,
       type: 'number',
@@ -2698,6 +2712,8 @@ const index = () => {
     },
     {
       flex: 0.175,
+      align: 'left',
+      headerAlign: 'left',
       field: 'current_month_sales',
       headerName: distriMomUpHeaders.cm,
       type: 'number',

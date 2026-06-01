@@ -3,13 +3,13 @@ import { styled } from '@mui/material/styles'
 import { Icon } from '@iconify/react'
 import {
     Button,
-    Dialog, 
-    DialogTitle,  
-    DialogContent, 
+    Dialog,
+    DialogTitle,
+    DialogContent,
     DialogActions,
-    IconButton,  
-    Typography, 
-    CircularProgress, 
+    IconButton,
+    Typography,
+    CircularProgress,
     InputAdornment
 } from '@mui/material'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -99,7 +99,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
     useEffect(() => {
         const onResize = () => setIsMobile(window.innerWidth < 600)
-        onResize() 
+        onResize()
         window.addEventListener('resize', onResize)
         return () => window.removeEventListener('resize', onResize)
     }, [])
@@ -131,6 +131,17 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     const reports = responseData?.reports || []
     const isDisabled = reports.length === 0
     const grandTotal = `$${responseData?.grand_total_subtotal}`
+
+    // large datasets default to summary view + collapsed cards to keep ram down
+    const LARGE_DATASET_THRESHOLD = 500
+    const isLargeDataset = reports.length > LARGE_DATASET_THRESHOLD
+
+    useEffect(() => {
+        if (isLargeDataset) {
+            setViewMode('summary')
+            setAllCollapsed(true)
+        }
+    }, [isLargeDataset])
 
     // Chunk reports into pages
     const itemsPerPage = 2
@@ -169,25 +180,25 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
             const date = r.applied_date || r.dateCompleted
             if (date) dailySales[date] = (dailySales[date] || 0) + subtotal
 
-            ;(r.products || []).forEach(p => {
-                const pname = p.description || p.part_number || 'Unknown'
-                const pqty = parseInt(p.qty) || 0
-                const pprice = parseFloat(String(p.unit_price).replace(/,/g, '')) || 0
-                const lineSales = pprice * pqty
-                totalQty += pqty
+                ; (r.products || []).forEach(p => {
+                    const pname = p.description || p.part_number || 'Unknown'
+                    const pqty = parseInt(p.qty) || 0
+                    const pprice = parseFloat(String(p.unit_price).replace(/,/g, '')) || 0
+                    const lineSales = pprice * pqty
+                    totalQty += pqty
 
-                if (!productMap[pname]) productMap[pname] = { qty: 0, sales: 0, orders: 0 }
-                productMap[pname].qty += pqty
-                productMap[pname].sales += lineSales
-                productMap[pname].orders += 1
+                    if (!productMap[pname]) productMap[pname] = { qty: 0, sales: 0, orders: 0 }
+                    productMap[pname].qty += pqty
+                    productMap[pname].sales += lineSales
+                    productMap[pname].orders += 1
 
-                const cat = p.product_family || p.category || extractFamily(p.description, p.part_number)
-                if (!categoryMap[cat]) categoryMap[cat] = { qty: 0, sales: 0, orders: 0 }
-                categoryMap[cat].qty += pqty
-                categoryMap[cat].sales += lineSales
-                categoryMap[cat].orders += 1
-            })
-          //
+                    const cat = p.product_family || p.category || extractFamily(p.description, p.part_number)
+                    if (!categoryMap[cat]) categoryMap[cat] = { qty: 0, sales: 0, orders: 0 }
+                    categoryMap[cat].qty += pqty
+                    categoryMap[cat].sales += lineSales
+                    categoryMap[cat].orders += 1
+                })
+            //
         })
 
         const topDoctors = Object.entries(doctorMap).map(([name, d]) => ({ name, ...d })).sort((a, b) => b.sales - a.sales).slice(0, 5)
@@ -668,6 +679,16 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                             </div>
                         )}
 
+                        {/* large query return notice */}
+                        {isLargeDataset && (
+                            <div style={{ background: '#fff8ee', borderLeft: '3px solid #f5a623', padding: '10px 20px', fontSize: 12, color: '#8a5a0e', display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <Icon icon="mdi:information-outline" width={16} height={16} />
+                                <span>
+                                    Showing Summary View for your {reports.length.toLocaleString()} orders so the page stays fast. Switch to Detail View anytime.
+                                </span>
+                            </div>
+                        )}
+
                        {/* view toggle */}
                         {!isDisabled && (
                             <div style={{ background: 'white', padding: '12px 20px', borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
@@ -719,13 +740,13 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                         )}
 
                         {/* order */}
-                        {isDisabled ? (
+                        {!reportLoading && isDisabled ? (
                             <div style={{ padding: 40, textAlign: 'center', background: 'white' }}>
                                 <p style={{ color: '#999', fontSize: 14 }}>No orders available.</p>
                             </div>
                         ) : (
                             <div style={{ background: 'white', padding: '20px' }}>
-                                {filteredReports.length === 0 ? (
+                                {!reportLoading && filteredReports.length === 0 ? (
                                     <div style={{ padding: 40, textAlign: 'center', color: '#999', fontSize: 14 }}>
                                         No orders match your filters.
                                     </div>
@@ -791,7 +812,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                         </div>
                                     )
                                 ) : filteredReports.map((order, idx) => {
-                                    const isCollapsed = collapsedOrders[idx]
+                                    const isCollapsed = collapsedOrders[idx] !== undefined ? collapsedOrders[idx] : allCollapsed
                                     return (
                                         <div key={idx} style={orderCardStyle}>
                                             <div style={orderHeaderStyle}>

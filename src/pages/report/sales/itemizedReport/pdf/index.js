@@ -17,7 +17,7 @@ import {
     IconButton, Menu, MenuItem, Typography
 } from '@mui/material'
 
-const ItemizedSalesPdfContent = (responseData) => {
+const ItemizedSalesPdfContent = ({ responseData, reportLoading = true }) => {
 
     const border = {
         border: '2px solid #ddd',
@@ -120,7 +120,8 @@ const ItemizedSalesPdfContent = (responseData) => {
                                     </tr>
                                 </tbody>
                             </table>
-                            {reports?.length > 0 ? (
+
+                            {!reportLoading && reports?.length > 0 ? (
                                 <table style={tableContent} className="tableContent">
                                     <thead style={headerbg}>
                                         <tr>
@@ -160,9 +161,9 @@ const ItemizedSalesPdfContent = (responseData) => {
 
 
                                 </table>
-                            ) : (
+                            ) : !reportLoading ? (
                                 <h4 style={center}>No data available</h4>
-                            )}
+                            ) : null}
                         </td>
                     </tr>
                 </tbody>

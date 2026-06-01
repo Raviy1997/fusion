@@ -10,7 +10,8 @@ import {
     FormControl,
     InputLabel,
     Select,
-    TablePagination
+    TablePagination,
+    CircularProgress
 } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -41,9 +42,13 @@ const doctorDetails = () => {
     const myDoctors = useMyDoctors()
     const { setLoading } = useSpinner()
     const router = useRouter();
+    const [pageLoading, setPageLoading] = useState(false)
 
+    // useEffect(() => {
+    //     setLoading(myDoctors.loading);
+    // }, [myDoctors.loading]);
     useEffect(() => {
-        setLoading(myDoctors.loading);
+        setPageLoading(myDoctors.loading);
     }, [myDoctors.loading]);
 
     const [myDoctor, setMyDoctor] = useState(null);
@@ -249,9 +254,9 @@ const doctorDetails = () => {
         }
     });
 
-    useEffect(() => {
-        setLoading(myDoctors.loading);
-    }, [myDoctors.loading]);
+    // useEffect(() => {
+    //     setLoading(myDoctors.loading);
+    // }, [myDoctors.loading]);
 
     useEffect(() => {
         if (myDoctor?.doctor_note_menu_list?.length) {
@@ -273,7 +278,6 @@ const doctorDetails = () => {
             productCategory: defaultProductOption
         }
     });
-
     useEffect(() => {
         let isMounted = true;
 
@@ -594,8 +598,12 @@ const doctorDetails = () => {
         }
     }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
 
-    if (!myDoctor) {
-        return <div></div>;
+    if (!myDoctor && pageLoading) {
+        return (
+            <Box className="ModuleloaderV2">
+                <CircularProgress color="warning" />
+            </Box>
+        );
     }
 
     const handleSaveNotes = async (e) => {
@@ -686,7 +694,12 @@ const doctorDetails = () => {
 
 
     return (
-        <div className="doctorDetails">
+        <div className="doctorDetails" style={{ position: 'relative' }}>
+            {/* {pageLoading && (
+                <Box className="ModuleloaderV2">
+                    <CircularProgress color="warning" />
+                </Box>
+            )} */}
             <Grid container spacing={8} sx={{ mb: 5, justifyContent: 'center' }}>
                 <Grid item xs={12} sm={10} md={10} lg={8}>
                     <Card sx={{ padding: 5, minHeight: 120, mb: 5 }}>
