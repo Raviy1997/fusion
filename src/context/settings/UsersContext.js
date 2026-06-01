@@ -38,6 +38,7 @@ const defaultProvider = {
     downloadUserActivityDetails: () => Promise.resolve(),
     exportAllUsers: () => Promise.resolve(),
     syncLocationGroups: () => Promise.resolve(),
+    deleteUserCustomAccessibility: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -576,6 +577,9 @@ const UsersProvider = ({ children }) => {
 
         payload.append('user_divisions', JSON.stringify(divisionIds));
         payload.append('additional_distributors', JSON.stringify(data?.additional_distributors));
+        payload.append('is_default_general_menu_accessibility', data.is_default_general_menu_accessibility)
+        payload.append('is_default_menu_accessibility', data.is_default_menu_accessibility)
+
 
         try {
             const response = await apiRequest({
@@ -728,6 +732,38 @@ const UsersProvider = ({ children }) => {
         }
     }
 
+
+    const deleteUserCustomAccessibility = async (id) => {
+        setLoading(true)
+
+        const payload = new FormData()
+        payload.append('userID', id)
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.deleteUserCustomAccessibility,
+                method: 'DELETE',
+                data: payload,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                token,
+            })
+
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+            } else {
+                toast.error(response?.message)
+            }
+            return response
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Failed to update user')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const values = {
         loading,
         usersForApproval,
@@ -757,6 +793,7 @@ const UsersProvider = ({ children }) => {
         downloadUserActivityDetails,
         exportAllUsers,
         syncLocationGroups,
+        deleteUserCustomAccessibility,
         setLoading
     }
 

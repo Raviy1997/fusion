@@ -74,13 +74,14 @@ const UserRoleProvider = ({ children }) => {
         }
     }
 
-    const saveRole = async ({ roleName, description, accessibility }) => {
+    const saveRole = async ({ roleName, description, accessibility, general_accesibility }) => {
         setLoading(true)
         try {
             const body = new URLSearchParams()
             body.append('roleName', roleName)
             body.append('description', description)
             body.append('role_accessibility', JSON.stringify(accessibility))
+            body.append('default_general_accesibility', JSON.stringify(general_accesibility))
 
             const response = await apiRequest({
                 url: settingsConfig.saveAndUpdateRole,
@@ -135,8 +136,9 @@ const UserRoleProvider = ({ children }) => {
                 }
 
             })
-
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                return response
+            } else { }
         } catch (error) {
             console.error('Error fetching role menu details:', error)
             // toast.error(error?.response?.data?.message || 'Failed to fetch role menu details')
@@ -175,7 +177,6 @@ const UserRoleProvider = ({ children }) => {
     };
     const saveUncheckedPermissions = async ({ roleID, uncheckedPermissions }) => {
         try {
-            // ✅ remove duplicates
             const cleanedPermissions = Array.from(
                 new Map(
                     uncheckedPermissions.map(i => [
@@ -206,7 +207,7 @@ const UserRoleProvider = ({ children }) => {
             console.error(error);
         }
     };
-    const updateRole = async ({ roleID, roleName, description, accessibility }) => {
+    const updateRole = async ({ roleID, roleName, description, accessibility, general_accesibility }) => {
         setLoading(true)
         try {
             const body = new URLSearchParams()
@@ -214,6 +215,7 @@ const UserRoleProvider = ({ children }) => {
             body.append('roleName', roleName)
             body.append('description', description)
             body.append('role_accessibility', JSON.stringify(accessibility))
+            body.append('default_general_accesibility', JSON.stringify(general_accesibility))
 
             const response = await apiRequest({
                 url: settingsConfig.saveAndUpdateRole,

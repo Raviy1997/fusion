@@ -246,9 +246,9 @@ const AutocompleteComponent = ({ hidden, settings, variant = 'default' }) => {
   const fullScreenDialog = useMediaQuery(theme.breakpoints.down('sm'))
 
   const sourceMenu = useMemo(
-    () => auth?.user?.custom_menu_accessibility ?? auth?.user?.roleMenu ?? [],
+    () => auth?.user?.sidebar_menu_accessibility ?? [],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [auth?.user?.custom_menu_accessibility, auth?.user?.roleMenu]
+    [auth?.user?.sidebar_menu_accessibility, auth?.user?.roleMenu]
   )
   const userData = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('userData') || 'null') : null
   const userRole = userData?.my_role_id

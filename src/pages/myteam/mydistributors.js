@@ -44,6 +44,7 @@ import { useMyDistributors } from 'src/hooks/myTeam/myDistributors'
 import { useUsers } from 'src/hooks/settings/users'
 import { useSms } from 'src/hooks/settings/sms'
 import { userRoles } from 'src/hooks/settings/userRole'
+import { useWidgetPermissions } from 'src/hooks/permissions/widgetPermissions'
 
 const COLORS = {
   brand: {
@@ -352,6 +353,18 @@ const distributorAutocompleteFilterSx = {
   },
 }
 
+const ITEM_HEIGHT = 48
+const ITEM_PADDING_TOP = 8
+
+const MenuProps = {
+  PaperProps: {
+    style: {
+      width: 250,
+      maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP
+    }
+  }
+}
+
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
   top: 0,
   right: 0,
@@ -513,6 +526,9 @@ const Mydistributors = () => {
   const usersData = useUsers()
   const roles = userRoles()
   const route = useRouter()
+  const permissions = useWidgetPermissions()
+
+
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const isTablet = useMediaQuery(theme.breakpoints.down('md'))
@@ -539,6 +555,10 @@ const Mydistributors = () => {
   const tableContainerRef = useRef(null)
   const touchStartYRef = useRef(null)
   const lastLoadMoreAtRef = useRef(0)
+  const widgetPermissions = permissions?.widgetPermissions || []
+  const isInviteNewMemberPermission = widgetPermissions?.some(
+    item => item.widgetID === 62 && item.isActive === 1
+  );
 
   const handleOpenInviteNewMemberModal = () => setOpenInviteNewMemberModal(true)
   const handleCloseInviteNewMemberModal = () => setOpenInviteNewMemberModal(false)

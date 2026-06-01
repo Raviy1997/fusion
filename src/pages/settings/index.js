@@ -79,16 +79,6 @@ const TabList = styled(MuiTabList)(({ theme }) => ({
 const SettingPage = () => {
   // ** State
 
-
-  // const handleChange = (event, newValue) => {
-  //   setValue(newValue)
-
-  //    setSettingsValue(newValue)
-
-  // if (router.query.impersonateUserTab) {
-  //   router.replace('/settings', undefined, { shallow: true })
-  // }
-  // }
   const handleChange = (event, newValue) => {
     if (router.query.impersonateUserTab) {
       router.replace('/settings', undefined, { shallow: true }).then(() => {
@@ -103,82 +93,63 @@ const SettingPage = () => {
   const userData = useAuth()
 
   const menuData = userData?.user?.roleMenu || [];
-  const customSettingsAccesss = userData?.user?.general_menu_accessibility || null;
+  const customSettingsAccesss = userData?.user?.general_settings_accessibility || null;
+  const menuItems = userData?.user?.general_settings_modules || []
   const [settingsValue, setSettingsValue] = useState('');
 
   const router = useRouter()
-  const menuItems = [
-    { id: 'announcement', label: 'Announcement', icon: 'mdi:volume-high' },
-    { id: 'cycleCount', label: 'Cycle Count', icon: 'mdi:autorenew' },
-    { id: 'sterileKits', label: 'Sterile Kits', icon: 'mdi:school' },
-    // { id: 'capCodes', label: 'CAP Codes', icon: 'mdi:school' },
-    { id: 'divisions', label: 'Divisions', icon: 'mdi:school' },
-    // { id: 'distributors', label: 'Distributors', icon: 'mdi:school' },
-    { id: 'featuredProducts', label: 'Featured Products', icon: 'mdi:view-grid-outline' },
-    { id: 'forms', label: 'Forms', icon: 'mdi:cloud-arrow-up-outline' },
-    { id: 'fusionAddress', label: 'Fusion Address', icon: 'mdi:navigation-outline' },
-    { id: 'lmrFeedback', label: 'LMR Feedback', icon: 'mdi:star-half-full' },
-    { id: 'notifications', label: 'Notifications', icon: 'mdi:bell-outline' },
-    { id: 'pricingRule', label: 'Pricing Rule', icon: 'mdi:currency-usd' },
-    { id: 'nationalAccountsMap', label: 'Regions - Contracts', icon: 'mdi:web' },
-    { id: 'regions', label: 'Regions - Sales', icon: 'mdi:map-marker-outline' },
-    { id: 'resourceCenter', label: 'Resource Center', icon: 'mdi:file-document-outline' },
-    { id: 'royaltyReports', label: 'Royalty Report', icon: 'mdi:format-list-bulleted' },
-    { id: 'sms', label: 'SMS', icon: 'mdi:chat-outline' },
-    { id: 'syncCrons', label: 'Sync Crons', icon: 'mdi:sync' },
-    { id: 'trayMinder', label: 'TrayMinder', icon: 'mdi:lightning-bolt-outline' },
-    { id: 'userRoles', label: 'User Roles', icon: 'mdi:account-multiple-outline' },
-    { id: 'users', label: 'Users', icon: 'mdi:badge-account' }
-  ]
-
-  const escapeRegExp = value => {
-    return value.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')
-  }
-  const handleSearch = searchValue => {
-    setSearchText(searchValue)
-    const searchRegex = new RegExp(escapeRegExp(searchValue), 'i')
-
-    const filteredRows = data.filter(row => {
-      return Object.keys(row).some(field => {
-        return searchRegex.test(row[field].toString())
-      })
-    })
-    if (searchValue.length) {
-      setFilteredData(filteredRows)
-    } else {
-      setFilteredData([])
-    }
-  }
+  // const menuItems = [
+  //   { id: 'announcement', label: 'Announcement', icon: 'mdi:volume-high' },
+  //   { id: 'cycleCount', label: 'Cycle Count', icon: 'mdi:autorenew' },
+  //   { id: 'sterileKits', label: 'Sterile Kits', icon: 'mdi:school' },
+  //   // { id: 'capCodes', label: 'CAP Codes', icon: 'mdi:school' },
+  //   { id: 'divisions', label: 'Divisions', icon: 'mdi:school' },
+  //   // { id: 'distributors', label: 'Distributors', icon: 'mdi:school' },
+  //   { id: 'featuredProducts', label: 'Featured Products', icon: 'mdi:view-grid-outline' },
+  //   { id: 'forms', label: 'Forms', icon: 'mdi:cloud-arrow-up-outline' },
+  //   { id: 'fusionAddress', label: 'Fusion Address', icon: 'mdi:navigation-outline' },
+  //   { id: 'lmrFeedback', label: 'LMR Feedback', icon: 'mdi:star-half-full' },
+  //   { id: 'notifications', label: 'Notifications', icon: 'mdi:bell-outline' },
+  //   { id: 'pricingRule', label: 'Pricing Rule', icon: 'mdi:currency-usd' },
+  //   { id: 'nationalAccountsMap', label: 'Regions - Contracts', icon: 'mdi:web' },
+  //   { id: 'regions', label: 'Regions - Sales', icon: 'mdi:map-marker-outline' },
+  //   { id: 'resourceCenter', label: 'Resource Center', icon: 'mdi:file-document-outline' },
+  //   { id: 'royaltyReports', label: 'Royalty Report', icon: 'mdi:format-list-bulleted' },
+  //   { id: 'sms', label: 'SMS', icon: 'mdi:chat-outline' },
+  //   { id: 'syncCrons', label: 'Sync Crons', icon: 'mdi:sync' },
+  //   { id: 'trayMinder', label: 'TrayMinder', icon: 'mdi:lightning-bolt-outline' },
+  //   { id: 'userRoles', label: 'User Roles', icon: 'mdi:account-multiple-outline' },
+  //   { id: 'users', label: 'Users', icon: 'mdi:badge-account' }
+  // ]
 
 
   const tabContentMap = {
-    announcement: (<Announcement />),
-    capCodes: (<CapCodes />),
-    cycleCount: (<CycleCount />),
-    sterileKits: (<SterileKits />),
-    divisions: (<Divisions />),
-    // distributors: (<Distributors />),
-    nationalAccountsMap: (<NationalAccountsMap />),
-    featuredProducts: (<FeatureProducts />),
-    fusionAddress: (<FusionAddress />),
-    lmrFeedback: (<LMRFeedback />),
-    notifications: (<Notifications />),
-    pricingRule: (<PricingRule />),
-    regions: (<Regions />),
-    resourceCenter: (<ResourceCenter />),
-    royaltyReports: (<RoyaltyReports />),
-    sms: (<Sms />),
-    syncCrons: (<SyncCrons />),
-    forms: (<Forms />),
-    trayMinder: (<Trayminder />),
-    userRoles: (<UserRoles />),
-    users: (<Users />)
+    1: (<Announcement />),
+    // 2: (<CapCodes />),
+    3: (<CycleCount />),
+    17: (<SterileKits />),
+    4: (<Divisions />),
+    // 5: (<Distributors />),
+    12: (<NationalAccountsMap />),
+    6: (<FeatureProducts />),
+    8: (<FusionAddress />),
+    9: (<LMRFeedback />),
+    10: (<Notifications />),
+    11: (<PricingRule />),
+    13: (<Regions />),
+    14: (<ResourceCenter />),
+    15: (<RoyaltyReports />),
+    16: (<Sms />),
+    18: (<SyncCrons />),
+    7: (<Forms />),
+    19: (<Trayminder />),
+    20: (<UserRoles />),
+    21: (<Users />)
   }
 
 
-  const filteredMenuItems = !customSettingsAccesss ? menuItems : menuItems.filter(item => customSettingsAccesss.includes(item.label));
+  const filteredMenuItems = !customSettingsAccesss ? menuItems : menuItems.filter(item => customSettingsAccesss.includes(item.id));
   const [value, setValue] = useState('');
-  // const [value, setValue] = useState(filteredMenuItems[0]?.id || '');
   const [prevMenu, setPrevMenu] = useState([]);
 
   useEffect(() => {
@@ -189,25 +160,6 @@ const SettingPage = () => {
       setPrevMenu(filteredMenuItems);
     }
   }, [filteredMenuItems]);
-  // useEffect(() => {
-  //   if (!router.isReady || filteredMenuItems.length === 0) return;
-  //   const isMenuChanged = JSON.stringify(prevMenu) !== JSON.stringify(filteredMenuItems);
-  //   if (isMenuChanged) {
-  //     const tabFromQuery = router.query.impersonateUserTab;
-  //     if (
-  //       tabFromQuery &&
-  //       filteredMenuItems.some(item => item.id === tabFromQuery)
-  //     ) {
-  //       setValue(tabFromQuery);
-  //       setSettingsValue(tabFromQuery);
-  //     } else {
-  //       setValue(filteredMenuItems[0].id);
-  //       setSettingsValue(filteredMenuItems[0].id);
-  //     }
-  //     setPrevMenu(filteredMenuItems);
-  //   }
-  // }, [filteredMenuItems, router.isReady]);
-
 
   useEffect(() => {
     if (!router.isReady) return
@@ -261,7 +213,7 @@ const SettingPage = () => {
                 label={
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <Icon icon={item.icon} width={20} height={20} />
-                    {item.label}
+                    {item.name || item.label}
                   </Box>
                 }
                 sx={{
@@ -273,7 +225,7 @@ const SettingPage = () => {
 
           {filteredMenuItems.length > 0 ? filteredMenuItems.map((item) => (
             <TabPanel className="account-content-panel" key={item.id} value={item.id} sx={{ padding: 0, width: '100%' }} >
-              {tabContentMap[item.id] || <Typography>Content for {item.label}</Typography>}
+              {tabContentMap[item.id] || <Typography>Content for {item.name}</Typography>}
             </TabPanel>
           )) : ''}
         </Box>

@@ -38,6 +38,7 @@ import { CustomFooter } from 'src/@core/layouts/utils';
 import * as pdfMake from "pdfmake/build/pdfmake";
 import * as pdfFonts from "pdfmake/build/vfs_fonts";
 import { MaterialReactTable } from 'material-react-table';
+import { useWidgetPermissions } from 'src/hooks/permissions/widgetPermissions';
 pdfMake.vfs = pdfFonts.vfs;
 
 
@@ -62,6 +63,7 @@ const overrideRequest = () => {
     const pdfRef = useRef();
     const billFacility = useBillFacility()
     const { setLoading } = useSpinner()
+    const permissions = useWidgetPermissions()
 
 
 
@@ -80,6 +82,11 @@ const overrideRequest = () => {
     const [isFilteringApplied, setIsFilteringApplied] = useState(false);
     const [openEmailModal, setOpenEmailModal] = useState(false)
     const [openDeleteOrder, setOpenDeleteOrder] = useState(false)
+
+    const widgetPermissions = permissions?.widgetPermissions || []
+    const isOverrideRequestApprovePermission = widgetPermissions?.some(
+        item => item.widgetID === 49 && item.isActive === 1
+    );
 
     // useEffect(() => {
     //     setLoading(billFacility.loading || pdfLoading);
@@ -1198,11 +1205,13 @@ const overrideRequest = () => {
                                     <Box>
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                                             <Box className="sales-action" sx={{ display: 'flex' }}>
-                                                <Button className="left-btn" variant='contained' onClick={() => handleClickOpenSalesReview(row.original)} >
-                                                    <Icon icon='mdi:thumb-up' width={20} height={20} />
-                                                    Approve
-                                                </Button>
-                                                <Button className="right-btn" variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(e) => handleClick(e, row)}>
+                                                {isOverrideRequestApprovePermission &&
+                                                    <Button className="left-btn" variant='contained' onClick={() => handleClickOpenSalesReview(row.original)} >
+                                                        <Icon icon='mdi:thumb-up' width={20} height={20} />
+                                                        Approve
+                                                    </Button>
+                                                }
+                                                <Button className={`${isOverrideRequestApprovePermission && 'right-btn'}`} variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(e) => handleClick(e, row)}>
                                                     <Icon icon='mdi:chevron-down' width={20} height={20} />
                                                 </Button>
                                             </Box>
@@ -1945,17 +1954,19 @@ const overrideRequest = () => {
                 </DialogActions>
             </Dialog>
 
-            {rawResponse && (
-                <Box
-                    sx={{
-                        position: 'absolute',
-                        top: '-9999px',
-                        left: '-9999px',
-                    }}
-                >
-                    <PdfContent ref={pdfRef} orderPreview={rawResponse} fusionAddress={fusionAddress} />
-                </Box>
-            )}
+            {
+                rawResponse && (
+                    <Box
+                        sx={{
+                            position: 'absolute',
+                            top: '-9999px',
+                            left: '-9999px',
+                        }}
+                    >
+                        <PdfContent ref={pdfRef} orderPreview={rawResponse} fusionAddress={fusionAddress} />
+                    </Box>
+                )
+            }
 
         </div >
     )

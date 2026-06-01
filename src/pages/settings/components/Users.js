@@ -224,7 +224,8 @@ const Users = () => {
         saveRolePermissions,
         loadingPermissions,
         fetchRolePermissions,
-        setPermissionsOptions
+        setPermissionsOptions,
+        deleteUserCustomAccessibility
     } = useContext(UsersContext)
     const [selectedPermissions, setSelectedPermissions] = useState({})
     const getKey = (mainId, itemId = 0) => `${mainId}_${itemId}`
@@ -304,8 +305,6 @@ const Users = () => {
             ),
         },
     ], []);
-
-
 
     const formColumns = useMemo(
         () => [
@@ -717,6 +716,11 @@ const Users = () => {
         pageSize: 10,
     });
 
+    const [generalSettingsModule, setgeneralSettingsModule] = useState([]);
+    const [sidebarModules, setSidebarModules] = useState([]);
+    const [isDefaultMenuAccessibility, setIsDefaultMenuAccessibility] = useState(false);
+    const [isDefaultGeneralMenuAccessibility, setIsDefaultGeneralMenuAccessibility] = useState(false);
+
     const [showSSN, setShowSSN] = useState(false)
     const [selectedUser, setSelectedUser] = useState(null)
     const [openDeactivate, setOpenDeactivate] = useState(false)
@@ -951,6 +955,11 @@ const Users = () => {
         setNationalAccounts(userDetails?.national_accounts_regions)
         setDistributors(response?.data?.all_distributors || [])
         setDivisions(response?.data?.divisions)
+        setgeneralSettingsModule(response?.data?.general_settings_modules || [])
+        setSidebarModules(userDetails?.sidebar_modules || [])
+        setIsDefaultMenuAccessibility(userDetails?.is_default_menu_accessibility || false)
+        setIsDefaultGeneralMenuAccessibility(userDetails?.is_default_general_menu_accessibility || false)
+
         setUserActivity(response?.data?.user_activity_logs)
         if (!rowData) return;
         setAnchorEl(null);
@@ -1027,7 +1036,7 @@ const Users = () => {
                 ...userDetails,
                 roles: defaultRole || null,
                 inRegions: regionDataObj || null,
-                general_menu_accessibility: userDetails?.general_menu_accessibility || [],
+                general_menu_accessibility: userDetails?.general_settings_accessibility || [],
                 // ship_radio: userDetails?.ship_radio || 'Yes',
                 ship_radio: userDetails?.ship_inventory || 'Yes',
                 shipping_address: userDetails?.shipping_address || '',
@@ -1159,6 +1168,7 @@ const Users = () => {
             nationalAccountRegions: [],
             nationalAccountDashboardActive: false,
             divisions: [],
+            general_menu_accessibility: [],
         }
     });
 
@@ -1386,7 +1396,6 @@ const Users = () => {
         setUpdatedUserRolesData(prev => {
             const updated = [...prev]
 
-            //  MAIN MENU
             if (type === "mainMenu") {
                 const menu = updated[sectionIndex].menu[menuIndex]
                 const newValue = menu.isActive === 1 ? 0 : 1
@@ -1400,7 +1409,6 @@ const Users = () => {
                     }))
                 }
 
-                //  ONLY CHILDREN PUSH
                 if (newValue === 0 && menu.menu_items?.length > 0) {
                     setUncheckedPermissions(prev => [
                         ...prev,
@@ -1412,7 +1420,6 @@ const Users = () => {
                 }
             }
 
-            // CHILD
             if (type === "menuItem") {
                 const menu = updated[sectionIndex].menu[menuIndex]
                 const item = menu.menu_items[itemIndex]
@@ -1446,6 +1453,7 @@ const Users = () => {
             return updated
         })
     }
+
     const isRolesChanged = JSON.stringify(updatedUserRolesData) !== JSON.stringify(initialUserRolesData);
 
     const checkboxOptions = [
@@ -1623,8 +1631,10 @@ const Users = () => {
                 ),
                 commission_rate_type: data.commission_rate_type || 'fixed',
                 commission_rate: data.commission_rate ?? '',
-            };
+                is_default_general_menu_accessibility: isDefaultGeneralMenuAccessibility,
+                is_default_menu_accessibility: isDefaultMenuAccessibility
 
+            };
             const res = await usersData.updateUser(updatedData)
 
             if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -2149,24 +2159,19 @@ const Users = () => {
             return desc ? -cmp : cmp;
         });
     }, [filteredUserApprovedData, userApprovedSorting, memoizedColumnsUserApproved]);
+
     const [phone, setPhone] = useState('')
     const [error, setError] = useState(false)
     const [country, setCountry] = useState('us')
     const handlePhoneChange = (value, data) => {
-        // ✅ detect country change
         if (data.countryCode !== country) {
             setCountry(data.countryCode)
 
-            // ✅ keep only new dial code
             setPhone(data.dialCode)
             return
         }
-
-        // ✅ normal typing
         setPhone(value)
     }
-
-
 
     const userApprovedPaginatedData = useMemo(() => {
         const start = paginationUserApproved.pageIndex * paginationUserApproved.pageSize;
@@ -2174,6 +2179,62 @@ const Users = () => {
     }, [sortedApprovedUsersData, paginationUserApproved]);
 
     const isPermissionChangedRef = useRef(false)
+
+    const [deleteLoading, setDeleteLoading] = useState(false);
+    const prevAccessType = useRef(accessType);
+    const isInitialRender = useRef(true);
+
+    // useEffect(() => {
+    //     const handleDeleteAccessibility = async () => {
+    //         if (
+    //             prevAccessType.current === 'custom' &&
+    //             accessType === 'default' &&
+    //             userId
+    //         ) {
+    //             setDeleteLoading(true);
+
+    //             try {
+    //                 await deleteUserCustomAccessibility(userId);
+    //             } finally {
+    //                 setDeleteLoading(false);
+    //             }
+    //         }
+
+    //         prevAccessType.current = accessType;
+    //     };
+
+    //     // handleDeleteAccessibility();
+    // }, [accessType, userId]);
+
+
+    useEffect(() => {
+        if (isInitialRender.current) {
+            prevAccessType.current = accessType;
+            isInitialRender.current = false;
+            return;
+        }
+
+        const handleDeleteAccessibility = async () => {
+            const changedFromCustomToDefault =
+                prevAccessType.current === 'custom' &&
+                accessType === 'default';
+
+            if (changedFromCustomToDefault && userId) {
+                setDeleteLoading(true);
+
+                try {
+                    await deleteUserCustomAccessibility(userId);
+                } finally {
+                    setDeleteLoading(false);
+                }
+            }
+
+            prevAccessType.current = accessType;
+        };
+
+        handleDeleteAccessibility();
+    }, [accessType, userId]);
+
     return (
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
@@ -3841,19 +3902,32 @@ const Users = () => {
                                         control={
                                             <Checkbox
                                                 checked={accessType === 'default'}
-                                                onChange={() => setAccessType('default')}
+                                                onChange={() => {
+                                                    setAccessType('default')
+                                                    setIsDefaultGeneralMenuAccessibility(true)
+                                                    setIsDefaultMenuAccessibility(true)
+                                                }}
                                                 icon={<CheckBoxOutlineBlankIcon />}
                                                 checkedIcon={<CheckBoxIcon sx={{ color: '#fdb615' }} />}
                                             />
                                         }
-                                        label="Default"
+                                        label={
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                Default
+                                                {deleteLoading && <CircularProgress size={16} />}
+                                            </Box>
+                                        }
                                     />
 
                                     <FormControlLabel
                                         control={
                                             <Checkbox
                                                 checked={accessType === 'custom'}
-                                                onChange={() => setAccessType('custom')}
+                                                onChange={() => {
+                                                    setAccessType('custom')
+                                                    setIsDefaultGeneralMenuAccessibility(false)
+                                                    setIsDefaultMenuAccessibility(false)
+                                                }}
                                                 icon={<CheckBoxOutlineBlankIcon />}
                                                 checkedIcon={<CheckBoxIcon sx={{ color: '#fdb615' }} />}
                                             />
@@ -4343,9 +4417,9 @@ const Users = () => {
                                     Choose General Admin Settings
                                 </Typography>
                                 <FormGroup>
-                                    {checkboxOptions.map((label) => (
+                                    {generalSettingsModule.map(({ id, name }) => (
                                         <FormControlLabel
-                                            key={label}
+                                            key={id}
                                             control={
                                                 <Controller
                                                     name="general_menu_accessibility"
@@ -4353,12 +4427,14 @@ const Users = () => {
                                                     defaultValue={[]}
                                                     render={({ field }) => (
                                                         <Checkbox
-                                                            checked={field.value?.includes(label)}
+                                                            checked={field.value?.includes(id)}
                                                             onChange={(e) => {
                                                                 const isChecked = e.target.checked;
+
                                                                 const newValue = isChecked
-                                                                    ? [...field.value, label]
-                                                                    : field.value.filter((val) => val !== label);
+                                                                    ? [...field.value, id]
+                                                                    : field.value.filter((val) => val !== id);
+
                                                                 field.onChange(newValue);
                                                             }}
                                                             sx={{
@@ -4369,7 +4445,7 @@ const Users = () => {
                                                     )}
                                                 />
                                             }
-                                            label={label}
+                                            label={name}
                                         />
                                     ))}
                                 </FormGroup>
@@ -4576,7 +4652,7 @@ const Users = () => {
                                 </Typography>
                             </Grid>
                             <Grid item xs={12} md={4} sx={{ textAlign: 'end' }} >
-                                <Button variant='contained' type='submit' disabled={editLoading}> {editLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save'}</Button>
+                                <Button variant='contained' type='submit' disabled={editLoading || deleteLoading}> {editLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save'}</Button>
                             </Grid>
                         </Grid>
                     </DialogActions>
