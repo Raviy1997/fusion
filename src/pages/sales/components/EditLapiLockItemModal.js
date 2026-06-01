@@ -218,7 +218,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         const filteredProducts = [parentProduct, ...lapiLockProducts]
         setCartItems(filteredProducts);
     }, [open, cartProducts, product]);
-
+    const [addOnLoading, setAddOnLoading] = useState(null);
     const handleClickOpenEditItem = async (partId, externalItem = null, mode = 'edit') => {
 
         let selectedItem = externalItem || cartItems.find(item => item.partId === partId);
@@ -1047,15 +1047,19 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         setValue(code, checked, { shouldDirty: true, shouldValidate: true });
 
         if (checked) {
-            if (noneSelected) {
-                setNoneSelected(false);
-                setValue('none', false, { shouldDirty: true, shouldValidate: true });
+            try {
+                setAddOnLoading(code);
+                if (noneSelected) {
+                    setNoneSelected(false);
+                    setValue('none', false, { shouldDirty: true, shouldValidate: true });
+                }
+
+                setPendingAddOnCode(code);
+
+                await handleProductDetail(event, code);
+            } finally {
+                setAddOnLoading(null);
             }
-
-            setPendingAddOnCode(code);
-
-            await handleProductDetail(event, code);
-
             setOpenEditItem(true);
         } else {
             const item = cartItems.find(i => i.product_number === code);
@@ -1810,16 +1814,36 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                                                                 )}
                                                             </Box>
                                                         }
+                                                        // control={
+                                                        //     <Checkbox
+                                                        //         checked={!!addOnState[addOn.code]}
+                                                        //         onChange={(e) => {
+                                                        //             const checked = e.target.checked;
+                                                        //             field.onChange(checked);
+                                                        //             handleAddOnToggle(addOn.code, checked, e);
+                                                        //         }}
+                                                        //         sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                        //     />
+                                                        // }
                                                         control={
-                                                            <Checkbox
-                                                                checked={!!addOnState[addOn.code]}
-                                                                onChange={(e) => {
-                                                                    const checked = e.target.checked;
-                                                                    field.onChange(checked);
-                                                                    handleAddOnToggle(addOn.code, checked, e);
-                                                                }}
-                                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                                            />
+                                                            addOnLoading === addOn.code ? (
+                                                                <CircularProgress size={20} />
+                                                            ) : (
+                                                                <Checkbox
+                                                                    checked={!!addOnState[addOn.code]}
+                                                                    onChange={(e) => {
+                                                                        const checked = e.target.checked;
+                                                                        field.onChange(checked);
+                                                                        handleAddOnToggle(addOn.code, checked, e);
+                                                                    }}
+                                                                    sx={{
+                                                                        '& .MuiSvgIcon-root': {
+                                                                            color: 'black',
+                                                                            borderColor: 'black'
+                                                                        }
+                                                                    }}
+                                                                />
+                                                            )
                                                         }
                                                     />
                                                 )}

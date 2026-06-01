@@ -85,7 +85,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     const skipEffectRef = useRef(false);
     const skipNextCalculationRef = useRef(false);
     const [priceModified, setPriceModified] = useState(false);
-
+    const [invoiceLoading, setInvoiceLoading] = useState(null);
 
     const [addOnState, setAddOnState] = useState({});
     const [noneSelected, setNoneSelected] = useState(false);
@@ -123,7 +123,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     );
 
     const selectedFacilityName = selectedCustomer?.name || '';
-
+    const [implantLoading, setImplantLoading] = useState(false);
 
     useEffect(() => {
         if (pendingAddOn) {
@@ -1357,12 +1357,25 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                 setFilteredImplants(implantsProducts);
                                             }
                                         }}
+                                        // InputProps={{
+                                        //     endAdornment: (
+                                        //         <InputAdornment position="end">
+                                        //             <IconButton color="inherit">
+                                        //                 <Icon icon="mdi:search" />
+                                        //             </IconButton>
+                                        //         </InputAdornment>
+                                        //     )
+                                        // }}
                                         InputProps={{
                                             endAdornment: (
                                                 <InputAdornment position="end">
-                                                    <IconButton color="inherit">
-                                                        <Icon icon="mdi:search" />
-                                                    </IconButton>
+                                                    {implantLoading ? (
+                                                        <CircularProgress size={20} />
+                                                    ) : (
+                                                        <IconButton color="inherit">
+                                                            <Icon icon="mdi:search" />
+                                                        </IconButton>
+                                                    )}
                                                 </InputAdornment>
                                             )
                                         }}
@@ -1395,15 +1408,27 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                             backgroundColor: '#e9e9e9'
                                                         }
                                                     }}
-                                                    onClick={(e) => {
-                                                        setSearchImplantTerm(`${item.product_num} - ${item.description}`);
-                                                        setFilteredImplants([]);
-                                                        setIsInputFocused(false);
+                                                    onClick={async (e) => {
+                                                        try {
+                                                            setImplantLoading(true);
 
-                                                        // const partNumber = item.product_num.split(' - ')[0]?.trim();
+                                                            setSearchImplantTerm(
+                                                                `${item.product_num} - ${item.description}`
+                                                            );
+                                                            setFilteredImplants([]);
+                                                            setIsInputFocused(false);
 
-                                                        handleProductDetail(e, item.product_num)
+                                                            await handleProductDetail(e, item.product_num);
+                                                        } finally {
+                                                            setImplantLoading(false);
+                                                        }
                                                     }}
+                                                // onClick={(e) => {
+                                                //     setSearchImplantTerm(`${item.product_num} - ${item.description}`);
+                                                //     setFilteredImplants([]);
+                                                //     setIsInputFocused(false);
+                                                //     handleProductDetail(e, item.product_num)
+                                                // }}
                                                 >
                                                     {item.product_num} - {item.description}
                                                 </Box>
@@ -1550,7 +1575,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                                     {addOn.code} - {addOn.description}
                                                                 </Typography>
 
-                                                                {/* {(addOnState[addOn.code]) && matchingCartItem && (
+                                                                {(addOnState[addOn.code]) && matchingCartItem && (
                                                                     <IconButton onClick={() => handleClickOpenEditItem(matchingCartItem.partId)} sx={{
                                                                         background: '#FF8510', color: '#fff', ml: 2, '&:hover': {
                                                                             background: '#FF8510'
@@ -1558,42 +1583,39 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                                     }} size="small">
                                                                         <Icon icon="mdi:square-edit-outline" fontSize={18} />
                                                                     </IconButton>
-                                                                )} */}
-                                                                {addOnLoading === addOn.code ? (
-                                                                    <CircularProgress size={18} />
-                                                                ) : (
-                                                                    (addOnState[addOn.code]) &&
-                                                                    matchingCartItem && (
-                                                                        <IconButton
-                                                                            onClick={() =>
-                                                                                handleClickOpenEditItem(matchingCartItem.partId)
-                                                                            }
-                                                                            sx={{
-                                                                                background: '#FF8510',
-                                                                                color: '#fff',
-                                                                                ml: 2,
-                                                                                '&:hover': {
-                                                                                    background: '#FF8510'
-                                                                                }
-                                                                            }}
-                                                                            size="small"
-                                                                        >
-                                                                            <Icon icon="mdi:square-edit-outline" fontSize={18} />
-                                                                        </IconButton>
-                                                                    )
                                                                 )}
                                                             </Box>
                                                         }
+                                                        // control={
+                                                        //     <Checkbox
+                                                        //         checked={!!addOnState[addOn.code]}
+                                                        //         onChange={(e) => {
+                                                        //             const checked = e.target.checked;
+                                                        //             field.onChange(checked);
+                                                        //             handleAddOnToggle(addOn.code, checked, e);
+                                                        //         }}
+                                                        //         sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                        //     />
+                                                        // }
                                                         control={
-                                                            <Checkbox
-                                                                checked={!!addOnState[addOn.code]}
-                                                                onChange={(e) => {
-                                                                    const checked = e.target.checked;
-                                                                    field.onChange(checked);
-                                                                    handleAddOnToggle(addOn.code, checked, e);
-                                                                }}
-                                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                                            />
+                                                            addOnLoading === addOn.code ? (
+                                                                <CircularProgress size={20} />
+                                                            ) : (
+                                                                <Checkbox
+                                                                    checked={!!addOnState[addOn.code]}
+                                                                    onChange={(e) => {
+                                                                        const checked = e.target.checked;
+                                                                        field.onChange(checked);
+                                                                        handleAddOnToggle(addOn.code, checked, e);
+                                                                    }}
+                                                                    sx={{
+                                                                        '& .MuiSvgIcon-root': {
+                                                                            color: 'black',
+                                                                            borderColor: 'black'
+                                                                        }
+                                                                    }}
+                                                                />
+                                                            )
                                                         }
                                                     />
                                                 )}
