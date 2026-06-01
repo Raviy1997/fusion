@@ -156,7 +156,7 @@ const UserRoles = () => {
     const [searchText, setSearchText] = useState('')
     // const [filteredData, setFilteredData] = useState([])
     const [addRoleLoading, setAddRoleLoading] = useState(false)
-const [editRoleLoading, setEditRoleLoading] = useState(false)
+    const [editRoleLoading, setEditRoleLoading] = useState(false)
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
     const [openAddRole, setOpenAddRole] = useState(false)
     const [openEditRole, setOpenEditRole] = useState(false)
@@ -273,8 +273,12 @@ const [editRoleLoading, setEditRoleLoading] = useState(false)
         });
 
         const res = await roles.getRoleMenuDetails(roleData?.roleID)
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             setUpdatedUserRolesData(res?.data?.role_menu)
+            reset({
+                ...getValues(),
+                general_menu_accessibility: res?.data?.default_general_accesibility || []
+            })
         }
         setOpenEditRole(true);
     };
@@ -301,8 +305,9 @@ const [editRoleLoading, setEditRoleLoading] = useState(false)
     // }, [roles.loading, setLoading]);
 
 
-    const userRolesData = roles?.roles?.data || []
+    const userRolesData = roles?.roles?.data?.default_roles || []
     const userRoleTableData = roles?.roleMenu?.data || []
+    const defaultGeneralSettingsModule = roles?.roles?.data?.general_settings_modules || []
 
 
     const {
@@ -316,7 +321,8 @@ const [editRoleLoading, setEditRoleLoading] = useState(false)
         resolver: yupResolver(schema),
         defaultValues: {
             role: '',
-            description: ''
+            description: '',
+            general_menu_accessibility: []
         }
     })
 
@@ -342,7 +348,8 @@ const [editRoleLoading, setEditRoleLoading] = useState(false)
         if (!openAddRole) {
             reset({
                 role: '',
-                description: ''
+                description: '',
+                general_menu_accessibility: []
             });
         }
     }, [openAddRole, reset]);
@@ -352,7 +359,8 @@ const [editRoleLoading, setEditRoleLoading] = useState(false)
         if (!openEditRole) {
             reset({
                 role: '',
-                description: ''
+                description: '',
+                general_menu_accessibility: []
             });
         }
     }, [openEditRole, reset]);
@@ -406,7 +414,6 @@ const [editRoleLoading, setEditRoleLoading] = useState(false)
         setUpdatedUserRolesData(prevData => {
             const updatedData = [...prevData];
 
-            //  MAIN MENU
             if (type === "mainMenu") {
                 const menu = updatedData[sectionIndex].menu[menuIndex];
                 const newValue = menu.isActive ? 0 : 1;
@@ -431,35 +438,6 @@ const [editRoleLoading, setEditRoleLoading] = useState(false)
                 }
             }
 
-            //  CHILD
-            // else if (type === "menuItem") {
-            //     const menu = updatedData[sectionIndex].menu[menuIndex];
-            //     const item = menu.menu_items[menuItemIndex];
-
-            //     const newValue = item.isActive ? 0 : 1;
-
-            //     const updatedItems = menu.menu_items.map((itm, idx) => {
-            //         if (idx === menuItemIndex) {
-            //             return { ...itm, isActive: newValue };
-            //         }
-            //         return itm;
-            //     });
-
-            //     updatedData[sectionIndex].menu[menuIndex] = {
-            //         ...menu,
-            //         menu_items: updatedItems
-            //     };
-
-            //     if (newValue === 0) {
-            //         setUncheckedPermissions(prev => [
-            //             ...prev,
-            //             {
-            //                 foMainMenuID: menu.main_menu_id,
-            //                 foMainMenuItemsID: item.menu_item_id
-            //             }
-            //         ]);
-            //     }
-            // }
             else if (type === "menuItem") {
                 const menu = updatedData[sectionIndex].menu[menuIndex];
                 const item = menu.menu_items[menuItemIndex];
@@ -492,191 +470,108 @@ const [editRoleLoading, setEditRoleLoading] = useState(false)
             return updatedData;
         });
     };
-    // const onSubmit = async ({ role, description }) => {
-    //     const payload = {
-    //         roleName: role,
-    //         description,
-    //         accessibility: updatedUserRolesData
-    //     }
 
-    //     const res = await roles.saveRole(payload)
-    //     if (res.messageCode === 200) {
-    //         handleCloseAddRole()
-    //     }
-    // }
-const onSubmit = async ({ role, description }) => {
-    try {
-        setAddRoleLoading(true) 
+    const onSubmit = async ({ role, description, general_menu_accessibility }) => {
+        try {
+            setAddRoleLoading(true)
+            const payload = {
+                roleName: role,
+                description,
+                accessibility: updatedUserRolesData,
+                general_accesibility: general_menu_accessibility || []
+            }
 
-        const payload = {
-            roleName: role,
-            description,
-            accessibility: updatedUserRolesData
+            const res = await roles.saveRole(payload)
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                handleCloseAddRole()
+            }
+
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setAddRoleLoading(false)
         }
-
-        const res = await roles.saveRole(payload)
-
-        if (res.messageCode === 200) {
-            handleCloseAddRole()
-        }
-
-    } catch (err) {
-        console.error(err)
-    } finally {
-        setAddRoleLoading(false) 
     }
-}
 
-    // const onSubmitEditRole = async ({ role, description, permissions }) => {
-    //     console.log("cdjcnk")
-    //     try {
-    //         const payload = {
-    //             roleID: selectedRole.roleID,
-    //             roleName: role,
-    //             description,
-    //             accessibility: updatedUserRolesData
-    //         };
+    const onSubmitEditRole = async ({ role, description, permissions, general_menu_accessibility }) => {
+        try {
+            setEditRoleLoading(true)
 
-    //         const res = await roles.updateRole(payload);
-
-    //         if (res?.messageCode !== 200) return;
-    //         if (uncheckedPermissions.length > 0) {
-    //             await roles.saveUncheckedPermissions({
-    //                 roleID: selectedRole.roleID,
-    //                 uncheckedPermissions
-    //             });
-    //         }
-    //         const formattedPermissions = [];
-
-    //         updatedUserRolesData.forEach(section => {
-    //             section.menu.forEach(menu => {
-
-    //                 const mainMenuId = menu.main_menu_id;
-
-    //                 if (!menu.menu_items || menu.menu_items.length === 0) {
-    //                     const selectedOptions = permissions?.[mainMenuId] || [];
-
-    //                     selectedOptions.forEach(option => {
-    //                         formattedPermissions.push({
-    //                             widgetID: option.widgetID,
-    //                             widgetName: option.widgetName,
-    //                             foMainMenuID: mainMenuId,
-    //                             foMainMenuItemsID: 0,
-    //                             pageName: option.pageName,
-    //                             isActive: 1,
-    //                         });
-    //                     });
-    //                 }
-
-    //                 else {
-    //                     menu.menu_items.forEach(item => {
-    //                         const selectedOptions =
-    //                             permissions?.[mainMenuId]?.[item.menu_item_id] || [];
-
-    //                         selectedOptions.forEach(option => {
-    //                             formattedPermissions.push({
-    //                                 widgetName: option.widgetName,
-    //                                 foMainMenuID: mainMenuId,
-    //                                 foMainMenuItemsID: item.menu_item_id,
-    //                                 pageName: option.pageName,
-    //                                 isActive: 1
-    //                             });
-    //                         });
-    //                     });
-    //                 }
-    //             });
-    //         });
-
-    //         setPermissionsOptions({});
-    //         setOpenEditRole(false);
-    //         setSelectedRole(null);
-    //         setActiveAutocomplete(null);
-    //         setTimeout(() => {
-    //             reset();
-    //         }, 300);
-
-    //     } catch (error) {
-    //         console.error("Error:", error);
-    //     }
-    // };
-    const onSubmitEditRole = async ({ role, description, permissions }) => {
-    try {
-        setEditRoleLoading(true) 
-
-        const payload = {
-            roleID: selectedRole.roleID,
-            roleName: role,
-            description,
-            accessibility: updatedUserRolesData
-        };
-
-        const res = await roles.updateRole(payload);
-
-        if (res?.messageCode !== 200) return;
-
-        if (uncheckedPermissions.length > 0) {
-            await roles.saveUncheckedPermissions({
+            const payload = {
                 roleID: selectedRole.roleID,
-                uncheckedPermissions
-            });
-        }
+                roleName: role,
+                description,
+                accessibility: updatedUserRolesData,
+                general_accesibility: general_menu_accessibility || []
+            };
 
-        const formattedPermissions = [];
+            const res = await roles.updateRole(payload);
 
-        updatedUserRolesData.forEach(section => {
-            section.menu.forEach(menu => {
+            if (res?.messageCode !== 200) return;
 
-                const mainMenuId = menu.main_menu_id;
+            if (uncheckedPermissions.length > 0) {
+                await roles.saveUncheckedPermissions({
+                    roleID: selectedRole.roleID,
+                    uncheckedPermissions
+                });
+            }
 
-                if (!menu.menu_items || menu.menu_items.length === 0) {
-                    const selectedOptions = permissions?.[mainMenuId] || [];
+            const formattedPermissions = [];
 
-                    selectedOptions.forEach(option => {
-                        formattedPermissions.push({
-                            widgetID: option.widgetID,
-                            widgetName: option.widgetName,
-                            foMainMenuID: mainMenuId,
-                            foMainMenuItemsID: 0,
-                            pageName: option.pageName,
-                            isActive: 1,
-                        });
-                    });
-                }
+            updatedUserRolesData.forEach(section => {
+                section.menu.forEach(menu => {
 
-                else {
-                    menu.menu_items.forEach(item => {
-                        const selectedOptions =
-                            permissions?.[mainMenuId]?.[item.menu_item_id] || [];
+                    const mainMenuId = menu.main_menu_id;
+
+                    if (!menu.menu_items || menu.menu_items.length === 0) {
+                        const selectedOptions = permissions?.[mainMenuId] || [];
 
                         selectedOptions.forEach(option => {
                             formattedPermissions.push({
+                                widgetID: option.widgetID,
                                 widgetName: option.widgetName,
                                 foMainMenuID: mainMenuId,
-                                foMainMenuItemsID: item.menu_item_id,
+                                foMainMenuItemsID: 0,
                                 pageName: option.pageName,
-                                isActive: 1
+                                isActive: 1,
                             });
                         });
-                    });
-                }
+                    }
+
+                    else {
+                        menu.menu_items.forEach(item => {
+                            const selectedOptions =
+                                permissions?.[mainMenuId]?.[item.menu_item_id] || [];
+
+                            selectedOptions.forEach(option => {
+                                formattedPermissions.push({
+                                    widgetName: option.widgetName,
+                                    foMainMenuID: mainMenuId,
+                                    foMainMenuItemsID: item.menu_item_id,
+                                    pageName: option.pageName,
+                                    isActive: 1
+                                });
+                            });
+                        });
+                    }
+                });
             });
-        });
 
-        setPermissionsOptions({});
-        setOpenEditRole(false);
-        setSelectedRole(null);
-        setActiveAutocomplete(null);
+            setPermissionsOptions({});
+            setOpenEditRole(false);
+            setSelectedRole(null);
+            setActiveAutocomplete(null);
 
-        setTimeout(() => {
-            reset();
-        }, 300);
+            setTimeout(() => {
+                reset();
+            }, 300);
 
-    } catch (error) {
-        console.error("Error:", error);
-    } finally {
-        setEditRoleLoading(false) 
-    }
-};
+        } catch (error) {
+            console.error("Error:", error);
+        } finally {
+            setEditRoleLoading(false)
+        }
+    };
     const handleAutoSaveFromDropdown = async () => {
         const values = getValues();
         const { role, description, permissions } = values;
@@ -1035,7 +930,7 @@ const onSubmit = async ({ role, description }) => {
                 open={openAddRole}
                 onClose={handleCloseAddRole}
                 aria-labelledby='customized-dialog-title'
-                sx={{ '& .MuiDialog-paper': { overflow: 'visible', } }}
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible', width: '100%', maxWidth: '550px' } }}
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
                     <Typography variant='h6' component='span' color="white">
@@ -1081,82 +976,122 @@ const onSubmit = async ({ role, description }) => {
                                 />
                             )}
                         />
-                        <Typography>
-                            Choose User Accessibility
-                        </Typography>
+                        <Grid container spacing={5}>
+                            <Grid item xs={12} sm={6} md={6}>
+                                <Typography>
+                                    Choose User Accessibility
+                                </Typography>
 
+                                <FormGroup>
+                                    {updatedUserRolesData.sort((a, b) => a.sortID - b.sortID).map((section, sectionIndex) => (
+                                        <Box key={section.sectionID} sx={{ mb: 2 }}>
+                                            {(section.menuSection === 'Orders' || section.menuSection === 'Reports' || section.menuSection === 'Other' || section.menuSection === 'Training Portal') && (
+                                                <Typography color="orange" gutterBottom sx={{ marginBottom: 0 }}>
+                                                    {section.menuSection}
+                                                </Typography>
+                                            )}
 
-                        <FormGroup>
-                            {updatedUserRolesData.sort((a, b) => a.sortID - b.sortID).map((section, sectionIndex) => (
-                                <Box key={section.sectionID} sx={{ mb: 2 }}>
-                                    {(section.menuSection === 'Orders' || section.menuSection === 'Reports' || section.menuSection === 'Other' || section.menuSection === 'Training Portal') && (
-                                        <Typography color="orange" gutterBottom sx={{ marginBottom: 0 }}>
-                                            {section.menuSection}
-                                        </Typography>
-                                    )}
-
-                                    <FormGroup>
-                                        {section.menu
-                                            .filter(mainMenu => mainMenu.main_menu_name !== 'Submissions' && mainMenu.main_menu_name !== 'Documentation')
-                                            .map((menu, menuIndex) => (
-                                                <Box key={menu.main_menu_id}>
-                                                    <FormControlLabel
-                                                        label={menu.main_menu_name}
-                                                        control={
-                                                            <Checkbox
-                                                                checked={menu.isActive === 1}
-                                                                onChange={() => handleChange(sectionIndex, menuIndex, null, "mainMenu")}
-                                                                sx={{
-                                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                                    '& svg': { height: 20, width: 20 }
-                                                                }}
+                                            <FormGroup>
+                                                {section.menu
+                                                    .filter(mainMenu => mainMenu.main_menu_name !== 'Submissions' && mainMenu.main_menu_name !== 'Documentation')
+                                                    .map((menu, menuIndex) => (
+                                                        <Box key={menu.main_menu_id}>
+                                                            <FormControlLabel
+                                                                label={menu.main_menu_name}
+                                                                control={
+                                                                    <Checkbox
+                                                                        checked={menu.isActive === 1}
+                                                                        onChange={() => handleChange(sectionIndex, menuIndex, null, "mainMenu")}
+                                                                        sx={{
+                                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                                            '& svg': { height: 20, width: 20 }
+                                                                        }}
+                                                                    />
+                                                                }
                                                             />
-                                                        }
-                                                    />
 
-                                                    {menu.menu_items.length > 0 && (
-                                                        <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
-                                                            {menu.menu_items.map((item, itemIndex) => (
-                                                                <FormControlLabel
-                                                                    key={item.menu_item_id}
-                                                                    label={item.menu_item_name}
-                                                                    control={
-                                                                        <Checkbox
-                                                                            checked={item.isActive === 1}
-                                                                            onChange={() => handleChange(sectionIndex, menuIndex, itemIndex, "menuItem")}
-                                                                            sx={{
-                                                                                '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                                                '& svg': { height: 20, width: 20 }
-                                                                            }}
+                                                            {menu.menu_items.length > 0 && (
+                                                                <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
+                                                                    {menu.menu_items.map((item, itemIndex) => (
+                                                                        <FormControlLabel
+                                                                            key={item.menu_item_id}
+                                                                            label={item.menu_item_name}
+                                                                            control={
+                                                                                <Checkbox
+                                                                                    checked={item.isActive === 1}
+                                                                                    onChange={() => handleChange(sectionIndex, menuIndex, itemIndex, "menuItem")}
+                                                                                    sx={{
+                                                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                                                        '& svg': { height: 20, width: 20 }
+                                                                                    }}
+                                                                                />
+                                                                            }
                                                                         />
-                                                                    }
-                                                                />
-                                                            ))}
+                                                                    ))}
+                                                                </Box>
+                                                            )}
                                                         </Box>
+                                                    ))}
+                                            </FormGroup>
+                                        </Box>
+                                    ))}
+
+
+                                </FormGroup>
+                            </Grid>
+                            <Grid item xs={12} sm={6} md={6}>
+                                <Typography>
+                                    Choose General Admin Settings
+                                </Typography>
+                                <FormGroup>
+                                    {defaultGeneralSettingsModule.map(({ id, name }) => (
+                                        <FormControlLabel
+                                            key={id}
+                                            control={
+                                                <Controller
+                                                    name="general_menu_accessibility"
+                                                    control={control}
+                                                    defaultValue={[]}
+                                                    render={({ field }) => (
+                                                        <Checkbox
+                                                            checked={field.value?.includes(id)}
+                                                            onChange={(e) => {
+                                                                const isChecked = e.target.checked;
+
+                                                                const newValue = isChecked
+                                                                    ? [...field.value, id]
+                                                                    : field.value.filter((val) => val !== id);
+
+                                                                field.onChange(newValue);
+                                                            }}
+                                                            sx={{
+                                                                '& .MuiSvgIcon-root': { color: 'black' },
+                                                                '& svg': { height: 20, width: 20 },
+                                                            }}
+                                                        />
                                                     )}
-                                                </Box>
-                                            ))}
-                                    </FormGroup>
-                                </Box>
-                            ))}
-
-
-                        </FormGroup>
-
+                                                />
+                                            }
+                                            label={name}
+                                        />
+                                    ))}
+                                </FormGroup>
+                            </Grid>
+                        </Grid>
                     </DialogContent>
-                    <DialogActions >
+                    <DialogActions>
                         <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
                         <Button
-  variant='contained'
-  color='warning'
-  type='submit'
-  disabled={addRoleLoading}
->
-  {addRoleLoading ? (
-    <CircularProgress size={20} sx={{ color: '#fff' }} />
-  ) : 'Save'}
-</Button>
-                    </DialogActions >
+                            variant='contained'
+                            color='warning'
+                            type='submit'
+                            disabled={addRoleLoading}
+                        >
+                            {addRoleLoading ? (
+                                <CircularProgress size={20} sx={{ color: '#fff' }} />
+                            ) : 'Save'}
+                        </Button>
+                    </DialogActions>
                 </form>
             </Dialog >
 
@@ -1168,7 +1103,7 @@ const onSubmit = async ({ role, description }) => {
                 open={openEditRole}
                 onClose={handleEditClose}
                 aria-labelledby='customized-dialog-title'
-                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible', width: '100%', maxWidth: '610px' } }}
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
                     <Typography variant='h6' component='span' color="white">
@@ -1215,410 +1150,450 @@ const onSubmit = async ({ role, description }) => {
                                 />
                             )}
                         />
+                        <Grid container spacing={5}>
+                            <Grid item xs={12} sm={6} md={6}>
+                                <Typography>
+                                    Choose User Accessibility
+                                </Typography>
 
-                        <Typography>
-                            Choose User Accessibility
-                        </Typography>
+                                <FormGroup>
+                                    {updatedUserRolesData
+                                        .sort((a, b) => a.sortID - b.sortID)
+                                        .map((section, sectionIndex) => (
+                                            <Box key={section.sectionID} sx={{}} className="cusMenu_option">
 
-                        <FormGroup>
-                            {updatedUserRolesData
-                                .sort((a, b) => a.sortID - b.sortID)
-                                .map((section, sectionIndex) => (
-                                    <Box key={section.sectionID} sx={{}} className="cusMenu_option">
+                                                {(section.menuSection === 'Orders' ||
+                                                    section.menuSection === 'Reports' ||
+                                                    section.menuSection === 'Other' ||
+                                                    section.menuSection === 'Training Portal') && (
+                                                        <Typography color="orange" gutterBottom sx={{ marginBottom: 0 }}>
+                                                            {section.menuSection}
+                                                        </Typography>
+                                                    )}
 
-                                        {(section.menuSection === 'Orders' ||
-                                            section.menuSection === 'Reports' ||
-                                            section.menuSection === 'Other' ||
-                                            section.menuSection === 'Training Portal') && (
-                                                <Typography color="orange" gutterBottom sx={{ marginBottom: 0 }}>
-                                                    {section.menuSection}
-                                                </Typography>
-                                            )}
+                                                <FormGroup>
+                                                    {section.menu
+                                                        .filter(
+                                                            mainMenu =>
+                                                                mainMenu.main_menu_name !== 'Submissions' &&
+                                                                mainMenu.main_menu_name !== 'Documentation'
+                                                        )
+                                                        .map((menu, menuIndex) => {
 
-                                        <FormGroup>
-                                            {section.menu
-                                                .filter(
-                                                    mainMenu =>
-                                                        mainMenu.main_menu_name !== 'Submissions' &&
-                                                        mainMenu.main_menu_name !== 'Documentation'
-                                                )
-                                                .map((menu, menuIndex) => {
+                                                            const hasMenuItems = menu.menu_items?.length > 0;
 
-                                                    const hasMenuItems = menu.menu_items?.length > 0;
+                                                            const isMainOpen =
+                                                                activeAutocomplete?.type === "mainMenu" &&
+                                                                activeAutocomplete?.sectionIndex === sectionIndex &&
+                                                                activeAutocomplete?.menuIndex === menuIndex;
 
-                                                    const isMainOpen =
-                                                        activeAutocomplete?.type === "mainMenu" &&
-                                                        activeAutocomplete?.sectionIndex === sectionIndex &&
-                                                        activeAutocomplete?.menuIndex === menuIndex;
-
-                                                    return (
-                                                        <Box key={menu.main_menu_id} sx={{ mb: 1 }}>
-                                                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                                                                <FormControlLabel
-                                                                    label={menu.main_menu_name}
-                                                                    control={
-                                                                        <Checkbox
-                                                                            checked={menu.isActive === 1}
-                                                                            onChange={() =>
-                                                                                handleChange(sectionIndex, menuIndex, null, "mainMenu")
-                                                                            }
-                                                                            sx={{
-                                                                                '& .MuiSvgIcon-root': {
-                                                                                    color: 'black',
-                                                                                    borderColor: 'black'
-                                                                                },
-                                                                                '& svg': { height: 20, width: 20 }
-                                                                            }}
-                                                                        />
-                                                                    }
-                                                                />
-
-                                                                {!hasMenuItems && (
-                                                                    <Box
-                                                                        onClick={() => {
-                                                                            if (menu.isActive !== 1) return;
-
-                                                                            const hasMenuItems = menu.menu_items?.length > 0;
-
-                                                                            setActiveAutocomplete(
-                                                                                isMainOpen
-                                                                                    ? null
-                                                                                    : {
-                                                                                        type: "mainMenu",
-                                                                                        sectionIndex,
-                                                                                        menuIndex
+                                                            return (
+                                                                <Box key={menu.main_menu_id} sx={{ mb: 1 }}>
+                                                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                                                        <FormControlLabel
+                                                                            label={menu.main_menu_name}
+                                                                            control={
+                                                                                <Checkbox
+                                                                                    checked={menu.isActive === 1}
+                                                                                    onChange={() =>
+                                                                                        handleChange(sectionIndex, menuIndex, null, "mainMenu")
                                                                                     }
-                                                                            );
-
-                                                                            if (!hasMenuItems && !isMainOpen) {
-                                                                                handleFetchPermissions(menu, null);
-                                                                            }
-                                                                        }}
-                                                                    >
-                                                                        <IconButton
-                                                                            disabled={menu.isActive !== 1}
-                                                                            sx={{
-                                                                                color: menu.isActive === 1 ? 'orange' : 'grey',
-                                                                                '&:hover': {
-                                                                                    backgroundColor: menu.isActive === 1
-                                                                                        ? 'rgba(255, 165, 0, 0.2)'
-                                                                                        : 'transparent',
-                                                                                },
-                                                                            }}
-                                                                        >
-                                                                            <Icon
-                                                                                icon={isMainOpen ? "mdi:minus-circle-outline" : "mdi:plus-circle-outline"}
-                                                                                fontSize={18}
-                                                                            />
-                                                                        </IconButton>
-                                                                    </Box>
-                                                                )}
-                                                            </Box>
-
-                                                            {isMainOpen && (
-                                                                <Box sx={{ width: 400, p: '5px' }}>
-                                                                    <Controller
-                                                                        name={`permissions.${menu.main_menu_id}`}
-                                                                        control={control}
-                                                                        defaultValue={[]}
-                                                                        render={({ field }) => {
-                                                                            const key = getKey(menu.main_menu_id, 0);
-
-                                                                            return (
-                                                                                <Autocomplete
-                                                                                    {...field}
-                                                                                    multiple
-                                                                                    options={permissionsOptions[key] || []}
-                                                                                    loading={loadingPermissions[key]}
-                                                                                    disableCloseOnSelect
-                                                                                    getOptionLabel={(option) => option.pageName || ''}
-                                                                                    value={field.value || []}
-                                                                                    onChange={(_, data) => {
-                                                                                        field.onChange(data);
-                                                                                        isPermissionChangedRef.current = true;
-
-                                                                                    }}
-                                                                                    onClose={() => {
-                                                                                        if (!isPermissionChangedRef.current) return;
-                                                                                        handleAutoSaveFromDropdown();
-                                                                                        isPermissionChangedRef.current = false;
-                                                                                    }}
-                                                                                    isOptionEqualToValue={(option, value) =>
-                                                                                        option.widgetID === value.widgetID
-                                                                                    }
-                                                                                    renderTags={(value, getTagProps) =>
-                                                                                        value.map((option, index) => {
-                                                                                            const tagProps = getTagProps({ index });
-
-                                                                                            return (
-                                                                                                <Chip
-                                                                                                    {...tagProps}
-                                                                                                    label={option.pageName}
-
-                                                                                                    onDelete={() => {
-                                                                                                        const newValue = value.filter((_, i) => i !== index);
-
-                                                                                                        field.onChange(newValue);
-
-                                                                                                        handleAutoSaveFromDropdown();
-                                                                                                    }}
-                                                                                                />
-                                                                                            );
-                                                                                        })
-                                                                                    }
-                                                                                    renderOption={(props, option, { selected }) => {
-                                                                                        const { key, ...optionProps } = props;
-                                                                                        const SelectionIcon = selected
-                                                                                            ? CheckBoxIcon
-                                                                                            : CheckBoxOutlineBlankIcon;
-
-                                                                                        return (
-                                                                                            <li
-                                                                                                key={key}
-                                                                                                {...optionProps}
-                                                                                                className={`custom-option ${selected ? 'selected' : ''}`}
-                                                                                            >
-                                                                                                <SelectionIcon
-                                                                                                    fontSize="small"
-                                                                                                    style={{ marginRight: 8 }}
-                                                                                                />
-                                                                                                {option.pageName || "-"}
-                                                                                            </li>
-                                                                                        );
-                                                                                    }}
-                                                                                    renderInput={(params) => (
-                                                                                        <TextField
-                                                                                            {...params}
-                                                                                            placeholder={loadingPermissions[key] ? "Loading..." : "Select"}
-                                                                                            InputProps={{
-                                                                                                ...params.InputProps,
-                                                                                                endAdornment: (
-                                                                                                    <>
-                                                                                                        {loadingPermissions[key] && (
-                                                                                                            <CircularProgress size={18} sx={{ mr: 1 }} />
-                                                                                                        )}
-                                                                                                        {params.InputProps.endAdornment}
-                                                                                                    </>
-                                                                                                )
-                                                                                            }}
-                                                                                        />
-                                                                                    )}
                                                                                     sx={{
-                                                                                        width: 500
-
+                                                                                        '& .MuiSvgIcon-root': {
+                                                                                            color: 'black',
+                                                                                            borderColor: 'black'
+                                                                                        },
+                                                                                        '& svg': { height: 20, width: 20 }
                                                                                     }}
                                                                                 />
-                                                                            );
-                                                                        }}
-                                                                    />
-                                                                </Box>
-                                                            )}
-                                                            {hasMenuItems && (
-                                                                <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
-                                                                    {menu.menu_items.map((item, itemIndex) => {
+                                                                            }
+                                                                        />
 
-                                                                        const isItemOpen =
-                                                                            activeAutocomplete?.type === "menuItem" &&
-                                                                            activeAutocomplete?.sectionIndex === sectionIndex &&
-                                                                            activeAutocomplete?.menuIndex === menuIndex &&
-                                                                            activeAutocomplete?.itemIndex === itemIndex;
+                                                                        {!hasMenuItems && (
+                                                                            <Box
+                                                                                onClick={() => {
+                                                                                    if (menu.isActive !== 1) return;
 
-                                                                        return (
-                                                                            <Box key={item.menu_item_id} sx={{ mb: 1 }}>
+                                                                                    const hasMenuItems = menu.menu_items?.length > 0;
 
-                                                                                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                                                                                    <FormControlLabel
-                                                                                        label={item.menu_item_name}
-                                                                                        control={
-                                                                                            <Checkbox
-                                                                                                checked={item.isActive === 1}
-                                                                                                onChange={() =>
-                                                                                                    handleChange(
-                                                                                                        sectionIndex,
-                                                                                                        menuIndex,
-                                                                                                        itemIndex,
-                                                                                                        "menuItem"
-                                                                                                    )
-                                                                                                }
-                                                                                                sx={{
-                                                                                                    '& .MuiSvgIcon-root': {
-                                                                                                        color: 'black',
-                                                                                                        borderColor: 'black'
-                                                                                                    },
-                                                                                                    '& svg': { height: 20, width: 20 }
-                                                                                                }}
-                                                                                            />
-                                                                                        }
-                                                                                    />
-
-
-                                                                                    <Box
-                                                                                        onClick={() => {
-                                                                                            if (menu.isActive !== 1 || item.isActive !== 1) return;
-
-                                                                                            setActiveAutocomplete(
-                                                                                                isItemOpen
-                                                                                                    ? null
-                                                                                                    : {
-                                                                                                        type: "menuItem",
-                                                                                                        sectionIndex,
-                                                                                                        menuIndex,
-                                                                                                        itemIndex
-                                                                                                    }
-                                                                                            );
-
-                                                                                            if (!isItemOpen) {
-                                                                                                handleFetchPermissions(menu, item);
+                                                                                    setActiveAutocomplete(
+                                                                                        isMainOpen
+                                                                                            ? null
+                                                                                            : {
+                                                                                                type: "mainMenu",
+                                                                                                sectionIndex,
+                                                                                                menuIndex
                                                                                             }
-                                                                                        }}
-                                                                                    >
-                                                                                        <IconButton
-                                                                                            disabled={menu.isActive !== 1 || item.isActive !== 1}
-                                                                                            sx={{
-                                                                                                color:
-                                                                                                    menu.isActive === 1 && item.isActive === 1
-                                                                                                        ? 'orange'
-                                                                                                        : 'grey',
-                                                                                                '&:hover': {
-                                                                                                    backgroundColor:
-                                                                                                        menu.isActive === 1 && item.isActive === 1
-                                                                                                            ? 'rgba(255, 165, 0, 0.2)'
-                                                                                                            : 'transparent',
-                                                                                                },
-                                                                                            }}
-                                                                                        >
-                                                                                            <Icon
-                                                                                                icon={isItemOpen ? "mdi:minus-circle-outline" : "mdi:plus-circle-outline"}
-                                                                                                fontSize={18}
-                                                                                            />
-                                                                                        </IconButton>
-                                                                                    </Box>
-                                                                                </Box>
+                                                                                    );
 
-                                                                                {isItemOpen && (
-                                                                                    <Box sx={{ width: 400 }}>
-                                                                                        <Controller
-                                                                                            name={`permissions.${menu.main_menu_id}.${item.menu_item_id}`}
-                                                                                            control={control}
-                                                                                            defaultValue={[]}
-                                                                                            render={({ field }) => {
-                                                                                                const key = getKey(menu.main_menu_id, item.menu_item_id);
+                                                                                    if (!hasMenuItems && !isMainOpen) {
+                                                                                        handleFetchPermissions(menu, null);
+                                                                                    }
+                                                                                }}
+                                                                            >
+                                                                                <IconButton
+                                                                                    disabled={menu.isActive !== 1}
+                                                                                    sx={{
+                                                                                        color: menu.isActive === 1 ? 'orange' : 'grey',
+                                                                                        '&:hover': {
+                                                                                            backgroundColor: menu.isActive === 1
+                                                                                                ? 'rgba(255, 165, 0, 0.2)'
+                                                                                                : 'transparent',
+                                                                                        },
+                                                                                    }}
+                                                                                >
+                                                                                    <Icon
+                                                                                        icon={isMainOpen ? "mdi:minus-circle-outline" : "mdi:plus-circle-outline"}
+                                                                                        fontSize={18}
+                                                                                    />
+                                                                                </IconButton>
+                                                                            </Box>
+                                                                        )}
+                                                                    </Box>
+
+                                                                    {isMainOpen && (
+                                                                        <Box sx={{ width: 400, p: '5px' }}>
+                                                                            <Controller
+                                                                                name={`permissions.${menu.main_menu_id}`}
+                                                                                control={control}
+                                                                                defaultValue={[]}
+                                                                                render={({ field }) => {
+                                                                                    const key = getKey(menu.main_menu_id, 0);
+
+                                                                                    return (
+                                                                                        <Autocomplete
+                                                                                            {...field}
+                                                                                            multiple
+                                                                                            options={permissionsOptions[key] || []}
+                                                                                            loading={loadingPermissions[key]}
+                                                                                            disableCloseOnSelect
+                                                                                            getOptionLabel={(option) => option.pageName || ''}
+                                                                                            value={field.value || []}
+                                                                                            onChange={(_, data) => {
+                                                                                                field.onChange(data);
+                                                                                                isPermissionChangedRef.current = true;
+
+                                                                                            }}
+                                                                                            onClose={() => {
+                                                                                                if (!isPermissionChangedRef.current) return;
+                                                                                                handleAutoSaveFromDropdown();
+                                                                                                isPermissionChangedRef.current = false;
+                                                                                            }}
+                                                                                            isOptionEqualToValue={(option, value) =>
+                                                                                                option.widgetID === value.widgetID
+                                                                                            }
+                                                                                            renderTags={(value, getTagProps) =>
+                                                                                                value.map((option, index) => {
+                                                                                                    const tagProps = getTagProps({ index });
+
+                                                                                                    return (
+                                                                                                        <Chip
+                                                                                                            {...tagProps}
+                                                                                                            label={option.pageName}
+
+                                                                                                            onDelete={() => {
+                                                                                                                const newValue = value.filter((_, i) => i !== index);
+
+                                                                                                                field.onChange(newValue);
+
+                                                                                                                handleAutoSaveFromDropdown();
+                                                                                                            }}
+                                                                                                        />
+                                                                                                    );
+                                                                                                })
+                                                                                            }
+                                                                                            renderOption={(props, option, { selected }) => {
+                                                                                                const { key, ...optionProps } = props;
+                                                                                                const SelectionIcon = selected
+                                                                                                    ? CheckBoxIcon
+                                                                                                    : CheckBoxOutlineBlankIcon;
 
                                                                                                 return (
-                                                                                                    <Autocomplete
-                                                                                                        {...field}
-                                                                                                        multiple
-                                                                                                        options={permissionsOptions[key] || []}
-                                                                                                        loading={loadingPermissions[key]}
-                                                                                                        disableCloseOnSelect
-                                                                                                        getOptionLabel={(option) =>
-                                                                                                            option.pageName || option.title || ''
-                                                                                                        }
-                                                                                                        onClose={() => {
-                                                                                                            if (!isPermissionChangedRef.current) return;
-                                                                                                            handleAutoSaveFromDropdown();
-                                                                                                            isPermissionChangedRef.current = false;
-                                                                                                        }}
-                                                                                                        value={field.value || []}
-                                                                                                        // onChange={(_, data) => field.onChange(data)}
-                                                                                                        onChange={(_, data) => {
-                                                                                                            field.onChange(data);
-                                                                                                            isPermissionChangedRef.current = true;
-                                                                                                        }}
-                                                                                                        isOptionEqualToValue={(option, value) =>
-                                                                                                            option.widgetID === value.widgetID
-                                                                                                        }
-                                                                                                        renderTags={(value, getTagProps) =>
-                                                                                                            value.map((option, index) => {
-                                                                                                                const tagProps = getTagProps({ index });
-
-                                                                                                                return (
-                                                                                                                    <Chip
-                                                                                                                        {...tagProps}
-                                                                                                                        label={option.pageName}
-
-                                                                                                                        onDelete={() => {
-                                                                                                                            const newValue = value.filter((_, i) => i !== index);
-
-                                                                                                                            field.onChange(newValue);
-
-                                                                                                                            handleAutoSaveFromDropdown();
-                                                                                                                        }}
-                                                                                                                    />
-                                                                                                                );
-                                                                                                            })
-                                                                                                        }
-                                                                                                        renderOption={(props, option, { selected }) => {
-                                                                                                            const { key: optionKey, ...optionProps } = props;
-                                                                                                            const SelectionIcon = selected
-                                                                                                                ? CheckBoxIcon
-                                                                                                                : CheckBoxOutlineBlankIcon;
-
-                                                                                                            return (
-                                                                                                                <li key={optionKey} {...optionProps} className={`custom-option ${selected ? 'selected' : ''}`} >
-                                                                                                                    <SelectionIcon
-                                                                                                                        fontSize="small"
-                                                                                                                        style={{ marginRight: 8 }}
-                                                                                                                    />
-                                                                                                                    {option.pageName}
-                                                                                                                </li>
-                                                                                                            );
-                                                                                                        }}
-                                                                                                        // renderInput={(params) => (
-                                                                                                        //     <TextField
-                                                                                                        //         {...params}
-                                                                                                        //         placeholder={loadingPermissions[key] ? "Loading..." : ""}
-                                                                                                        //     />
-                                                                                                        // )}
-                                                                                                        renderInput={(params) => (
-                                                                                                            <TextField
-                                                                                                                {...params}
-                                                                                                                placeholder={loadingPermissions[key] ? "Loading..." : "Select"}
-                                                                                                                InputProps={{
-                                                                                                                    ...params.InputProps,
-                                                                                                                    endAdornment: (
-                                                                                                                        <>
-                                                                                                                            {loadingPermissions[key] && (
-                                                                                                                                <CircularProgress size={18} sx={{ mr: 1 }} />
-                                                                                                                            )}
-                                                                                                                            {params.InputProps.endAdornment}
-                                                                                                                        </>
-                                                                                                                    )
-                                                                                                                }}
-                                                                                                            />
-                                                                                                        )}
-                                                                                                    />
+                                                                                                    <li
+                                                                                                        key={key}
+                                                                                                        {...optionProps}
+                                                                                                        className={`custom-option ${selected ? 'selected' : ''}`}
+                                                                                                    >
+                                                                                                        <SelectionIcon
+                                                                                                            fontSize="small"
+                                                                                                            style={{ marginRight: 8 }}
+                                                                                                        />
+                                                                                                        {option.pageName || "-"}
+                                                                                                    </li>
                                                                                                 );
                                                                                             }}
-                                                                                        />
-                                                                                    </Box>
-                                                                                )}
-                                                                            </Box>
-                                                                        );
-                                                                    })}
-                                                                </Box>
-                                                            )}
-                                                        </Box>
-                                                    );
-                                                })}
-                                        </FormGroup>
-                                    </Box>
-                                ))}
-                        </FormGroup>
+                                                                                            renderInput={(params) => (
+                                                                                                <TextField
+                                                                                                    {...params}
+                                                                                                    placeholder={loadingPermissions[key] ? "Loading..." : "Select"}
+                                                                                                    InputProps={{
+                                                                                                        ...params.InputProps,
+                                                                                                        endAdornment: (
+                                                                                                            <>
+                                                                                                                {loadingPermissions[key] && (
+                                                                                                                    <CircularProgress size={18} sx={{ mr: 1 }} />
+                                                                                                                )}
+                                                                                                                {params.InputProps.endAdornment}
+                                                                                                            </>
+                                                                                                        )
+                                                                                                    }}
+                                                                                                />
+                                                                                            )}
+                                                                                            sx={{
+                                                                                                width: 500
 
+                                                                                            }}
+                                                                                        />
+                                                                                    );
+                                                                                }}
+                                                                            />
+                                                                        </Box>
+                                                                    )}
+                                                                    {hasMenuItems && (
+                                                                        <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
+                                                                            {menu.menu_items.map((item, itemIndex) => {
+
+                                                                                const isItemOpen =
+                                                                                    activeAutocomplete?.type === "menuItem" &&
+                                                                                    activeAutocomplete?.sectionIndex === sectionIndex &&
+                                                                                    activeAutocomplete?.menuIndex === menuIndex &&
+                                                                                    activeAutocomplete?.itemIndex === itemIndex;
+
+                                                                                return (
+                                                                                    <Box key={item.menu_item_id} sx={{ mb: 1 }}>
+
+                                                                                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                                                                            <FormControlLabel
+                                                                                                label={item.menu_item_name}
+                                                                                                control={
+                                                                                                    <Checkbox
+                                                                                                        checked={item.isActive === 1}
+                                                                                                        onChange={() =>
+                                                                                                            handleChange(
+                                                                                                                sectionIndex,
+                                                                                                                menuIndex,
+                                                                                                                itemIndex,
+                                                                                                                "menuItem"
+                                                                                                            )
+                                                                                                        }
+                                                                                                        sx={{
+                                                                                                            '& .MuiSvgIcon-root': {
+                                                                                                                color: 'black',
+                                                                                                                borderColor: 'black'
+                                                                                                            },
+                                                                                                            '& svg': { height: 20, width: 20 }
+                                                                                                        }}
+                                                                                                    />
+                                                                                                }
+                                                                                            />
+
+
+                                                                                            <Box
+                                                                                                onClick={() => {
+                                                                                                    if (menu.isActive !== 1 || item.isActive !== 1) return;
+
+                                                                                                    setActiveAutocomplete(
+                                                                                                        isItemOpen
+                                                                                                            ? null
+                                                                                                            : {
+                                                                                                                type: "menuItem",
+                                                                                                                sectionIndex,
+                                                                                                                menuIndex,
+                                                                                                                itemIndex
+                                                                                                            }
+                                                                                                    );
+
+                                                                                                    if (!isItemOpen) {
+                                                                                                        handleFetchPermissions(menu, item);
+                                                                                                    }
+                                                                                                }}
+                                                                                            >
+                                                                                                <IconButton
+                                                                                                    disabled={menu.isActive !== 1 || item.isActive !== 1}
+                                                                                                    sx={{
+                                                                                                        color:
+                                                                                                            menu.isActive === 1 && item.isActive === 1
+                                                                                                                ? 'orange'
+                                                                                                                : 'grey',
+                                                                                                        '&:hover': {
+                                                                                                            backgroundColor:
+                                                                                                                menu.isActive === 1 && item.isActive === 1
+                                                                                                                    ? 'rgba(255, 165, 0, 0.2)'
+                                                                                                                    : 'transparent',
+                                                                                                        },
+                                                                                                    }}
+                                                                                                >
+                                                                                                    <Icon
+                                                                                                        icon={isItemOpen ? "mdi:minus-circle-outline" : "mdi:plus-circle-outline"}
+                                                                                                        fontSize={18}
+                                                                                                    />
+                                                                                                </IconButton>
+                                                                                            </Box>
+                                                                                        </Box>
+
+                                                                                        {isItemOpen && (
+                                                                                            <Box sx={{ width: 400 }}>
+                                                                                                <Controller
+                                                                                                    name={`permissions.${menu.main_menu_id}.${item.menu_item_id}`}
+                                                                                                    control={control}
+                                                                                                    defaultValue={[]}
+                                                                                                    render={({ field }) => {
+                                                                                                        const key = getKey(menu.main_menu_id, item.menu_item_id);
+
+                                                                                                        return (
+                                                                                                            <Autocomplete
+                                                                                                                {...field}
+                                                                                                                multiple
+                                                                                                                options={permissionsOptions[key] || []}
+                                                                                                                loading={loadingPermissions[key]}
+                                                                                                                disableCloseOnSelect
+                                                                                                                getOptionLabel={(option) =>
+                                                                                                                    option.pageName || option.title || ''
+                                                                                                                }
+                                                                                                                onClose={() => {
+                                                                                                                    if (!isPermissionChangedRef.current) return;
+                                                                                                                    handleAutoSaveFromDropdown();
+                                                                                                                    isPermissionChangedRef.current = false;
+                                                                                                                }}
+                                                                                                                value={field.value || []}
+                                                                                                                // onChange={(_, data) => field.onChange(data)}
+                                                                                                                onChange={(_, data) => {
+                                                                                                                    field.onChange(data);
+                                                                                                                    isPermissionChangedRef.current = true;
+                                                                                                                }}
+                                                                                                                isOptionEqualToValue={(option, value) =>
+                                                                                                                    option.widgetID === value.widgetID
+                                                                                                                }
+                                                                                                                renderTags={(value, getTagProps) =>
+                                                                                                                    value.map((option, index) => {
+                                                                                                                        const tagProps = getTagProps({ index });
+
+                                                                                                                        return (
+                                                                                                                            <Chip
+                                                                                                                                {...tagProps}
+                                                                                                                                label={option.pageName}
+
+                                                                                                                                onDelete={() => {
+                                                                                                                                    const newValue = value.filter((_, i) => i !== index);
+
+                                                                                                                                    field.onChange(newValue);
+
+                                                                                                                                    handleAutoSaveFromDropdown();
+                                                                                                                                }}
+                                                                                                                            />
+                                                                                                                        );
+                                                                                                                    })
+                                                                                                                }
+                                                                                                                renderOption={(props, option, { selected }) => {
+                                                                                                                    const { key: optionKey, ...optionProps } = props;
+                                                                                                                    const SelectionIcon = selected
+                                                                                                                        ? CheckBoxIcon
+                                                                                                                        : CheckBoxOutlineBlankIcon;
+
+                                                                                                                    return (
+                                                                                                                        <li key={optionKey} {...optionProps} className={`custom-option ${selected ? 'selected' : ''}`} >
+                                                                                                                            <SelectionIcon
+                                                                                                                                fontSize="small"
+                                                                                                                                style={{ marginRight: 8 }}
+                                                                                                                            />
+                                                                                                                            {option.pageName}
+                                                                                                                        </li>
+                                                                                                                    );
+                                                                                                                }}
+                                                                                                                // renderInput={(params) => (
+                                                                                                                //     <TextField
+                                                                                                                //         {...params}
+                                                                                                                //         placeholder={loadingPermissions[key] ? "Loading..." : ""}
+                                                                                                                //     />
+                                                                                                                // )}
+                                                                                                                renderInput={(params) => (
+                                                                                                                    <TextField
+                                                                                                                        {...params}
+                                                                                                                        placeholder={loadingPermissions[key] ? "Loading..." : "Select"}
+                                                                                                                        InputProps={{
+                                                                                                                            ...params.InputProps,
+                                                                                                                            endAdornment: (
+                                                                                                                                <>
+                                                                                                                                    {loadingPermissions[key] && (
+                                                                                                                                        <CircularProgress size={18} sx={{ mr: 1 }} />
+                                                                                                                                    )}
+                                                                                                                                    {params.InputProps.endAdornment}
+                                                                                                                                </>
+                                                                                                                            )
+                                                                                                                        }}
+                                                                                                                    />
+                                                                                                                )}
+                                                                                                            />
+                                                                                                        );
+                                                                                                    }}
+                                                                                                />
+                                                                                            </Box>
+                                                                                        )}
+                                                                                    </Box>
+                                                                                );
+                                                                            })}
+                                                                        </Box>
+                                                                    )}
+                                                                </Box>
+                                                            );
+                                                        })}
+                                                </FormGroup>
+                                            </Box>
+                                        ))}
+                                </FormGroup>
+                            </Grid>
+                            <Grid item xs={12} sm={6} md={6}>
+                                <Typography>
+                                    Choose General Admin Settings
+                                </Typography>
+                                <FormGroup>
+                                    {defaultGeneralSettingsModule.map(({ id, name }) => (
+                                        <FormControlLabel
+                                            key={id}
+                                            control={
+                                                <Controller
+                                                    name="general_menu_accessibility"
+                                                    control={control}
+                                                    defaultValue={[]}
+                                                    render={({ field }) => (
+                                                        <Checkbox
+                                                            checked={field.value?.includes(id)}
+                                                            onChange={(e) => {
+                                                                const isChecked = e.target.checked;
+
+                                                                const newValue = isChecked
+                                                                    ? [...field.value, id]
+                                                                    : field.value.filter((val) => val !== id);
+
+                                                                field.onChange(newValue);
+                                                            }}
+                                                            sx={{
+                                                                '& .MuiSvgIcon-root': { color: 'black' },
+                                                                '& svg': { height: 20, width: 20 },
+                                                            }}
+                                                        />
+                                                    )}
+                                                />
+                                            }
+                                            label={name}
+                                        />
+                                    ))}
+                                </FormGroup>
+                            </Grid>
+                        </Grid>
                     </DialogContent>
                     <DialogActions >
                         <Button onClick={handleEditClose} variant='outlined'>Close</Button>
                         <Button
-  variant='contained'
-  color='warning'
-  type='submit'
-  disabled={editRoleLoading}
->
-  {editRoleLoading ? (
-    <CircularProgress size={20} sx={{ color: '#fff' }} />
-  ) : 'Save'}
-</Button>
+                            variant='contained'
+                            color='warning'
+                            type='submit'
+                            disabled={editRoleLoading}
+                        >
+                            {editRoleLoading ? (
+                                <CircularProgress size={20} sx={{ color: '#fff' }} />
+                            ) : 'Save'}
+                        </Button>
                     </DialogActions >
                 </form>
             </Dialog >

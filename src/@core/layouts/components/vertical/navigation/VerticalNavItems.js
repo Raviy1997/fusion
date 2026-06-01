@@ -106,7 +106,8 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive, setNavVisible
       setToken(storedToken);
     }
   }, []);
-  const sourceMenu = userData?.user?.custom_menu_accessibility ?? userData?.user?.roleMenu ?? [];
+
+  const sourceMenu = userData?.user?.sidebar_menu_accessibility ?? [];
 
   const normalizePath = path => path?.replace(/\/$/, "").toLowerCase();
 

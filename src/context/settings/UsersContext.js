@@ -577,6 +577,9 @@ const UsersProvider = ({ children }) => {
 
         payload.append('user_divisions', JSON.stringify(divisionIds));
         payload.append('additional_distributors', JSON.stringify(data?.additional_distributors));
+        payload.append('is_default_general_menu_accessibility', data.is_default_general_menu_accessibility)
+        payload.append('is_default_menu_accessibility', data.is_default_menu_accessibility)
+
 
         try {
             const response = await apiRequest({

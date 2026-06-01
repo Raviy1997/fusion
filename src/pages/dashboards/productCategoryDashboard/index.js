@@ -1067,46 +1067,49 @@ const index = () => {
                                 </Typography>
                             </Box>
                         </Grid>
-                        <Grid item xs={12} sm={6} sx={{ display: 'flex', justifyContent: 'flex-end;' }}>
-                            <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
-                                <Grid item xs={12} sm={5} md={5} lg={4}>
-                                    <Controller
-                                        name="productCategories"
-                                        control={control}
-                                        render={({ field }) => {
-                                            const handleChange = (_, newValue) => {
-                                                field.onChange(newValue);
-                                            };
+                        {(isThisYearToDatePermission || isMyTop10Permission || isDoctorsTrendingChartsPermission) &&
+                            <Grid item xs={12} sm={6} sx={{ display: 'flex', justifyContent: 'flex-end;' }}>
+                                <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
+                                    <Grid item xs={12} sm={5} md={5} lg={4}>
+                                        <Controller
+                                            name="productCategories"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue) => {
+                                                    field.onChange(newValue);
+                                                };
 
-                                            return (
-                                                <CustomAutocomplete
-                                                    options={productCategories}
-                                                    value={field.value ?? null}
-                                                    onChange={handleChange}
-                                                    sx={{ mb: 2 }}
-                                                    getOptionLabel={(option) => option || ''}
-                                                    isOptionEqualToValue={(option, value) => option === value}
-                                                    // disableCloseOnSelect={false}
-                                                    renderInput={(params) => (
-                                                        <CustomTextField
-                                                            {...params}
-                                                            label="Product Categories"
-                                                            error={!!errors.productCategories}
-                                                            helperText={errors.productCategories?.message}
-                                                        />
-                                                    )}
-                                                />
-                                            );
-                                        }}
-                                    />
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={productCategories}
+                                                        value={field.value ?? null}
+                                                        onChange={handleChange}
+                                                        sx={{ mb: 2 }}
+                                                        getOptionLabel={(option) => option || ''}
+                                                        isOptionEqualToValue={(option, value) => option === value}
+                                                        // disableCloseOnSelect={false}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="Product Categories"
+                                                                error={!!errors.productCategories}
+                                                                helperText={errors.productCategories?.message}
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
 
-                                </Grid>
-                                <Grid item xs={12} sm={4} md={3} lg={2}>
-                                    <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' disabled={isDisabled} onClick={handleApplyProductCategory}>Apply</Button>
+                                    </Grid>
+                                    <Grid item xs={12} sm={4} md={3} lg={2}>
+                                        <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' disabled={isDisabled} onClick={handleApplyProductCategory}>Apply</Button>
+                                    </Grid>
                                 </Grid>
                             </Grid>
-                        </Grid>
+                        }
                     </Grid>
+
                     {isThisYearToDatePermission &&
                         <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>
                             <CardContent>
@@ -1662,7 +1665,8 @@ const index = () => {
                         </Grid>
                     }
                 </>
-            )}
+            )
+            }
         </>
     );
 }

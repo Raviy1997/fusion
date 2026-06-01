@@ -4177,6 +4177,14 @@ const index = () => {
     });
   };
 
+
+  const visibleCardsCount = [
+    isMonthlySalesGoalPermission,
+    isAlertsPermission,
+  ].filter(Boolean).length;
+
+  const gridSize = visibleCardsCount === 1 ? 12 : 6;
+
   return (
     <>
       <Head>
@@ -4873,7 +4881,7 @@ const index = () => {
       <Grid container spacing={7} sx={{ mb: 7 }} className="doctor-trends">
 
         {isMonthlySalesGoalPermission &&
-          <Grid item xs={12} sm={12} md={6} sx={{}} >
+          <Grid item xs={12} sm={12} md={gridSize} sx={{}} >
             <Card className='monthlySales' sx={{ padding: 0, width: 'auto' }}>
               <CardContent sx={{ height: '100%', pb: 0, pt: 0 }}>
                 <Grid container spacing={0} sx={{ display: 'flex', alignItems: 'flex-end' }} >
@@ -5008,7 +5016,7 @@ const index = () => {
         }
 
         {isAlertsPermission &&
-          <Grid item xs={12} sm={12} md={6} sx={{}} >
+          <Grid item xs={12} sm={12} md={gridSize} sx={{}} >
             <Card sx={{ padding: 0, width: 'auto' }}>
               <CardContent>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>

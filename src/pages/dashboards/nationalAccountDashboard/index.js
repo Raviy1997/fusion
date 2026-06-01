@@ -2242,6 +2242,14 @@ const index = () => {
         });
     }
     if (productCategory.loading || !dashboardData) return null;
+
+    const visibleCardsCount = [
+        isMonthlySalesGoalPermission,
+        isAlertsPermission,
+    ].filter(Boolean).length;
+
+    const gridSize = visibleCardsCount === 1 ? 12 : 6;
+
     return (
         <>
             {!accessDashboard ? (
@@ -2275,74 +2283,75 @@ const index = () => {
                                 </Typography>
                             </Box>
                         </Grid>
-                        <Grid item xs={12} sm={12} md={7} lg={7}>
-                            <Grid
-                                container
-                                spacing={2}
-                                alignItems="center"
-                                justifyContent="flex-end"
-                            >
-                                <Grid item xs={12} sm={12} md={4} lg={4}>
-                                    <Controller
-                                        name="divisions"
-                                        control={control}
-                                        render={({ field }) => {
-                                            const handleChange = (_, newValue) => {
-                                                if (!newValue) {
-                                                    field.onChange(defaultSelectedDivision);
-                                                    return;
-                                                }
-
-                                                if (newValue.isDefault) {
-                                                    field.onChange(defaultSelectedDivision);
-                                                    return;
-                                                }
-
-                                                field.onChange(newValue);
-                                            };
-
-                                            const value = field.value || defaultSelectedDivision;
-
-                                            const sortedOptions = useMemo(() => {
-                                                const defaultOption = updatedDivisionsData.find(opt => opt.isDefault);
-                                                const others = updatedDivisionsData
-                                                    .filter(opt => !opt.isDefault)
-                                                    .sort((a, b) => a.division_name.localeCompare(b.division_name));
-
-                                                return defaultOption ? [defaultOption, ...others] : others;
-                                            }, [updatedDivisionsData]);
-
-                                            return (
-                                                <CustomAutocomplete
-                                                    options={sortedOptions}
-                                                    sx={{ width: '100%', mb: 6 }}
-                                                    getOptionLabel={(option) =>
-                                                        option?.division_name || option.label || ''
+                        {(isThisYearToDatePermission || isMonthlySalesGoalPermission || isAlertsPermission || isMyTop10Permission || isDoctorsTrendingChartsPermission || isSalesTrendGraphWidgetPermission || isTopProductUsagePermission) &&
+                            <Grid item xs={12} sm={12} md={7} lg={7}>
+                                <Grid
+                                    container
+                                    spacing={2}
+                                    alignItems="center"
+                                    justifyContent="flex-end"
+                                >
+                                    <Grid item xs={12} sm={12} md={4} lg={4}>
+                                        <Controller
+                                            name="divisions"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue) => {
+                                                    if (!newValue) {
+                                                        field.onChange(defaultSelectedDivision);
+                                                        return;
                                                     }
-                                                    value={value}
-                                                    onChange={handleChange}
-                                                    isOptionEqualToValue={(option, value) =>
-                                                        option.division_id === value.division_id
+
+                                                    if (newValue.isDefault) {
+                                                        field.onChange(defaultSelectedDivision);
+                                                        return;
                                                     }
-                                                    disableClearable
-                                                    renderInput={(params) => (
-                                                        <CustomTextField
-                                                            {...params}
-                                                            label="Divisions"
-                                                            error={!!errors.divisions}
-                                                            helperText={errors.divisions?.message}
-                                                            InputProps={{
-                                                                ...params.InputProps,
-                                                            }}
-                                                        />
-                                                    )}
-                                                />
-                                            );
-                                        }}
-                                    />
-                                </Grid>
-                                <Grid item xs={12} sm={12} md={4} lg={4}>
-                                    {/* <Controller
+
+                                                    field.onChange(newValue);
+                                                };
+
+                                                const value = field.value || defaultSelectedDivision;
+
+                                                const sortedOptions = useMemo(() => {
+                                                    const defaultOption = updatedDivisionsData.find(opt => opt.isDefault);
+                                                    const others = updatedDivisionsData
+                                                        .filter(opt => !opt.isDefault)
+                                                        .sort((a, b) => a.division_name.localeCompare(b.division_name));
+
+                                                    return defaultOption ? [defaultOption, ...others] : others;
+                                                }, [updatedDivisionsData]);
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={sortedOptions}
+                                                        sx={{ width: '100%', mb: 6 }}
+                                                        getOptionLabel={(option) =>
+                                                            option?.division_name || option.label || ''
+                                                        }
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) =>
+                                                            option.division_id === value.division_id
+                                                        }
+                                                        disableClearable
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="Divisions"
+                                                                error={!!errors.divisions}
+                                                                helperText={errors.divisions?.message}
+                                                                InputProps={{
+                                                                    ...params.InputProps,
+                                                                }}
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
+                                    </Grid>
+                                    <Grid item xs={12} sm={12} md={4} lg={4}>
+                                        {/* <Controller
                                         name="regions"
                                         control={control}
                                         render={({ field }) => {
@@ -2470,99 +2479,100 @@ const index = () => {
                                             );
                                         }}
                                     /> */}
-                                    <Controller
-                                        name="regions"
-                                        control={control}
-                                        render={({ field }) => {
+                                        <Controller
+                                            name="regions"
+                                            control={control}
+                                            render={({ field }) => {
 
-                                            const handleChange = (_, newValue = []) => {
-                                                if (!Array.isArray(newValue)) newValue = [];
+                                                const handleChange = (_, newValue = []) => {
+                                                    if (!Array.isArray(newValue)) newValue = [];
 
-                                                const justSelected = newValue.at(-1);
+                                                    const justSelected = newValue.at(-1);
 
-                                                if (newValue.length === 0) {
-                                                    field.onChange([defaultSelectedRegion]);
-                                                    return;
-                                                }
-
-                                                if (justSelected?.isDefault) {
-                                                    field.onChange([defaultSelectedRegion]);
-                                                    return;
-                                                }
-
-                                                const filtered = newValue.filter(opt => !opt?.isDefault);
-                                                field.onChange(filtered);
-                                            };
-
-                                            const value =
-                                                Array.isArray(field.value) && field.value.length > 0
-                                                    ? field.value
-                                                    : [defaultSelectedRegion];
-
-                                            const sortedOptions = useMemo(() => {
-                                                const defaultOption = updatedRegionsData.find(opt => opt.isDefault);
-
-                                                const others = updatedRegionsData
-                                                    .filter(opt => !opt.isDefault)
-                                                    .sort((a, b) => a.region_name.localeCompare(b.region_name));
-
-                                                return defaultOption ? [defaultOption, ...others] : others;
-                                            }, [updatedRegionsData]);
-
-                                            return (
-                                                <CustomAutocomplete
-                                                    multiple
-                                                    options={sortedOptions}
-                                                    filterSelectedOptions={false}
-                                                    sx={{ width: '100%', mb: 6 }}
-                                                    getOptionLabel={(option) => option?.region_name || ''}
-                                                    value={value}
-                                                    onChange={handleChange}
-                                                    isOptionEqualToValue={(option, value) => option.id === value.id}
-                                                    disableClearable
-                                                    renderInput={(params) => (
-                                                        <CustomTextField
-                                                            {...params}
-                                                            label="Regions"
-                                                            error={!!errors.regions}
-                                                            helperText={errors.regions?.message}
-                                                        />
-                                                    )}
-                                                    renderTags={(value, getTagProps) =>
-                                                        value.map((option, index) => {
-                                                            const isDefault = option?.isDefault;
-
-                                                            return (
-                                                                <Chip
-                                                                    key={option.id}
-                                                                    label={option.region_name}
-                                                                    {...getTagProps({ index })}
-                                                                    onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
-                                                                    sx={{
-                                                                        backgroundColor: '#fdb615',
-                                                                        color: 'white',
-                                                                        fontWeight: 'bold',
-                                                                        '& .MuiChip-deleteIcon': {
-                                                                            display: isDefault ? 'none' : 'inline'
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            );
-                                                        })
+                                                    if (newValue.length === 0) {
+                                                        field.onChange([defaultSelectedRegion]);
+                                                        return;
                                                     }
-                                                />
-                                            );
-                                        }}
-                                    />
-                                </Grid>
 
-                                <Grid item xs={12} sm={12} md={4} lg={4}>
-                                    <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' onClick={handleApplyFunction}>
-                                        Apply
-                                    </Button>
+                                                    if (justSelected?.isDefault) {
+                                                        field.onChange([defaultSelectedRegion]);
+                                                        return;
+                                                    }
+
+                                                    const filtered = newValue.filter(opt => !opt?.isDefault);
+                                                    field.onChange(filtered);
+                                                };
+
+                                                const value =
+                                                    Array.isArray(field.value) && field.value.length > 0
+                                                        ? field.value
+                                                        : [defaultSelectedRegion];
+
+                                                const sortedOptions = useMemo(() => {
+                                                    const defaultOption = updatedRegionsData.find(opt => opt.isDefault);
+
+                                                    const others = updatedRegionsData
+                                                        .filter(opt => !opt.isDefault)
+                                                        .sort((a, b) => a.region_name.localeCompare(b.region_name));
+
+                                                    return defaultOption ? [defaultOption, ...others] : others;
+                                                }, [updatedRegionsData]);
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        multiple
+                                                        options={sortedOptions}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 6 }}
+                                                        getOptionLabel={(option) => option?.region_name || ''}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                        disableClearable
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="Regions"
+                                                                error={!!errors.regions}
+                                                                helperText={errors.regions?.message}
+                                                            />
+                                                        )}
+                                                        renderTags={(value, getTagProps) =>
+                                                            value.map((option, index) => {
+                                                                const isDefault = option?.isDefault;
+
+                                                                return (
+                                                                    <Chip
+                                                                        key={option.id}
+                                                                        label={option.region_name}
+                                                                        {...getTagProps({ index })}
+                                                                        onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
+                                                                        sx={{
+                                                                            backgroundColor: '#fdb615',
+                                                                            color: 'white',
+                                                                            fontWeight: 'bold',
+                                                                            '& .MuiChip-deleteIcon': {
+                                                                                display: isDefault ? 'none' : 'inline'
+                                                                            }
+                                                                        }}
+                                                                    />
+                                                                );
+                                                            })
+                                                        }
+                                                    />
+                                                );
+                                            }}
+                                        />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={12} md={4} lg={4}>
+                                        <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' onClick={handleApplyFunction}>
+                                            Apply
+                                        </Button>
+                                    </Grid>
                                 </Grid>
                             </Grid>
-                        </Grid>
+                        }
                         <Grid item xs={12} sm={12} md={7} lg={7}>
                             <Box className="dashboard" sx={{ display: 'flex', justifyContent: 'flex-end', gap: 4, flexWrap: 'wrap' }}>
                                 <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
@@ -2605,7 +2615,7 @@ const index = () => {
                     }
                     <Grid container spacing={7} sx={{ mb: 7 }} className="doctor-trends">
                         {isMonthlySalesGoalPermission &&
-                            <Grid item xs={12} sm={6} md={6} sx={{}} >
+                            <Grid item xs={12} sm={6} md={gridSize} sx={{}} >
                                 <Card sx={{ padding: 0, width: 'auto' }}>
                                     <CardContent>
                                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
@@ -2658,7 +2668,7 @@ const index = () => {
                             </Grid>
                         }
                         {isAlertsPermission &&
-                            <Grid item xs={12} sm={6} md={6} sx={{}} >
+                            <Grid item xs={12} sm={6} md={gridSize} sx={{}} >
                                 <Card sx={{ padding: 0, width: 'auto' }}>
                                     <CardContent>
                                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>

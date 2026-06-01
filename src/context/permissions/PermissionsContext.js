@@ -29,7 +29,8 @@ const PermissionsProvider = ({ children }) => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
     const userDetails = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('userData')) : null
 
-    const customMenuAccessibility = userDetails?.custom_menu_accessibility || []
+    const defaultMenuAccessibility = userDetails?.is_default_menu_accessibility
+
     const userId = userDetails?.email
     const userRoleId = userDetails?.my_role_id
 
@@ -39,23 +40,20 @@ const PermissionsProvider = ({ children }) => {
     ) => {
         setLoading(true)
         try {
-            const hasCustomMenuAccess =
-                customMenuAccessibility.length > 0;
-
             const queryParams = new URLSearchParams({
                 foMainMenuID,
                 foMainMenuItemsID
             });
 
-            if (hasCustomMenuAccess) {
-                queryParams.append('userID', userId);
-            } else {
+            if (defaultMenuAccessibility) {
                 queryParams.append('roleID', userRoleId);
+            } else {
+                queryParams.append('userID', userId);
             }
 
-            const apiUrl = hasCustomMenuAccess
-                ? settingsConfig.getUserRolePermissions
-                : settingsConfig.widgetPermissions;
+            const apiUrl = defaultMenuAccessibility
+                ? settingsConfig.widgetPermissions
+                : settingsConfig.getUserRolePermissions;
 
             const response = await apiRequest({
                 url: `${apiUrl}?${queryParams.toString()}`,

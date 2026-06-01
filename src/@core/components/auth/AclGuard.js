@@ -205,9 +205,7 @@ const AclGuard = props => {
 
     const fetchPermissions = async () => {
       const sourceMenu =
-        auth?.user?.custom_menu_accessibility ??
-        auth?.user?.roleMenu ??
-        [];
+        auth?.user?.sidebar_menu_accessibility ?? [];
 
       const currentPermission = getCurrentPagePermission(
         sourceMenu,
@@ -254,7 +252,7 @@ const AclGuard = props => {
   useEffect(() => {
     if (!auth?.user) return;
 
-    const sourceMenu = auth?.user?.custom_menu_accessibility ?? auth?.user?.roleMenu ?? [];
+    const sourceMenu = auth?.user?.sidebar_menu_accessibility ?? [];
 
     const activeSections = sourceMenu.filter(section =>
       section.isActive === 1 &&
@@ -316,10 +314,8 @@ const AclGuard = props => {
     if (!isReady) {
       return <TransparentSpinner />;
     }
-    const rawMenuAccess =
-      auth?.user?.custom_menu_accessibility && auth?.user.custom_menu_accessibility.length > 0
-        ? auth?.user.custom_menu_accessibility
-        : auth?.user?.roleMenu || []
+
+    const rawMenuAccess = auth?.user?.sidebar_menu_accessibility ?? [];
 
     const allowedPaths = getAllowedPaths(rawMenuAccess)
     const restrictedPaths = Object.values(menuPath).flat().map(item => item.path.replace(/\/$/, ''))
@@ -391,19 +387,11 @@ const AclGuard = props => {
 
 
     const currentPath = router.asPath.replace(/\/$/, "")
-    const rawGeneralAccess = auth?.user?.general_menu_accessibility
-    let generalAccess = []
+    const rawGeneralAccess = auth?.user?.general_settings_accessibility ?? []
 
-    if (typeof rawGeneralAccess === 'string') {
-      try {
-        const parsed = JSON.parse(rawGeneralAccess)
-        if (Array.isArray(parsed)) generalAccess = parsed
-      } catch (e) {
-        generalAccess = []
-      }
-    } else if (Array.isArray(rawGeneralAccess)) {
-      generalAccess = rawGeneralAccess
-    }
+    const generalAccess = Array.isArray(rawGeneralAccess)
+      ? rawGeneralAccess
+      : [];
 
     const isSettingsRoute = currentPath === '/settings'
     const canAccessSettings = generalAccess.length > 0
