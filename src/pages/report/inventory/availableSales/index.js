@@ -157,6 +157,20 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
     const products = responseData?.products || []
 
+    // useEffect(() => {
+    //     if (!responseData) {
+    //         const jsondata = localStorage.getItem('filteredInventoryAvailableForSaleReportData');
+
+    //         if (jsondata) {
+    //             try {
+    //                 const parsedData = JSON.parse(jsondata);
+    //                 setResponseData(parsedData);
+    //             } catch (err) {
+    //                 console.error('Invalid JSON in localStorage:', err);
+    //             }
+    //         }
+    //     }
+    // }, [responseData]);
     useEffect(() => {
         if (!responseData) {
             const jsondata = localStorage.getItem('filteredInventoryAvailableForSaleReportData');
@@ -169,6 +183,8 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                     console.error('Invalid JSON in localStorage:', err);
                 }
             }
+
+            setReportLoading(false);
         }
     }, [responseData]);
 
@@ -190,13 +206,13 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     // }, [products]);
 
 
-    useEffect(() => {
-        const timeout = setTimeout(() => {
-            setReportLoading(false)
-        }, 100)
+    // useEffect(() => {
+    //     const timeout = setTimeout(() => {
+    //         setReportLoading(false)
+    //     }, 100)
 
-        return () => clearTimeout(timeout)
-    }, [products])
+    //     return () => clearTimeout(timeout)
+    // }, [products])
 
 
     const isDisabled = products.length === 0;
@@ -442,7 +458,7 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
     return (
         <>
-            {(pdfLoading || reportLoading) && <Spinner />}
+            {/* {(pdfLoading || reportLoading) && <Spinner />} */}
             <div className='cusPdfBlock' ref={ref}>
                 <Card style={table}>
                     <table style={socialIcons} className="socialIcons pdf">

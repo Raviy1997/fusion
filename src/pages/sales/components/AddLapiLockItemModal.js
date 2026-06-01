@@ -85,7 +85,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     const skipEffectRef = useRef(false);
     const skipNextCalculationRef = useRef(false);
     const [priceModified, setPriceModified] = useState(false);
-    const [invoiceLoading, setInvoiceLoading] = useState(null);
+
 
     const [addOnState, setAddOnState] = useState({});
     const [noneSelected, setNoneSelected] = useState(false);
