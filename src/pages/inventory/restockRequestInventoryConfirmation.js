@@ -59,11 +59,12 @@ const restockRequestInventoryConfirmation = () => {
     const myFacility = useMyFacilities()
     const { setLoading } = useSpinner()
     const billFacility = useBillFacility()
+    const [restockNotNeededLoading, setRestockNotNeededLoading] = useState(false);
+    const [requestRestockLoading, setRequestRestockLoading] = useState(false);
 
-
-    useEffect(() => {
-        setLoading(inventory.loading || myFacility.loading);
-    }, [inventory.loading, myFacility.loading]);
+    // useEffect(() => {
+    //     setLoading(inventory.loading || myFacility.loading);
+    // }, [inventory.loading, myFacility.loading]);
 
     const columns = [
         {
@@ -319,7 +320,7 @@ const restockRequestInventoryConfirmation = () => {
     const [currentStep, setCurrentStep] = useState(1);
     const totalSteps = 2
     const [selectedFacility, setSelectedFacility] = useState("")
-
+    const [isSaveProgress, setIsSaveProgress] = useState(false);
     const selectedLocationGroup = watch('locationGroup')
     const selectedCarrier = watch('carrier')
     const selectedCarrierAllo = watchAllo('carrierAllo')
@@ -582,60 +583,162 @@ const restockRequestInventoryConfirmation = () => {
     }
 
 
+    // const handleRestockRequestNotNeeded = async () => {
+    //     setRestockNotNeededLoading(true);
+    //     try {
+    //         sessionStorage.removeItem('restockRequestInventory');
+    //         removeFromCart();
+    //         if (orderType === 'saved') {
+    //             route.push('/sales/orders-without-po')
+    //         } else {
+    //             route.push('/sales/orders-with-po')
+    //         }
+
+    //     } finally {
+    //         setRestockNotNeededLoading(false);
+    //     }
+    // }
+
     const handleRestockRequestNotNeeded = async () => {
-        // const res = await inventory.restockRequestNotNeeded(responseData?.sales_order_id)
-        // if (res?.messageCode === 200 && res?.messageType === 'success') {
-        // if (allograftProducts.length === 0) {
-        sessionStorage.removeItem('restockRequestInventory');
-        removeFromCart();
-        if (orderType === 'saved') {
-            route.push('/sales/orders-without-po')
-        } else {
-            route.push('/sales/orders-with-po')
+        setRestockNotNeededLoading(true);
+
+        try {
+            const res = await inventory.restockRequestNotNeeded(
+                responseData?.sales_order_id
+            );
+
+            if (res?.messageCode === 200) {
+                sessionStorage.removeItem('restockRequestInventory');
+                removeFromCart();
+
+                await route.push(
+                    orderType === 'saved'
+                        ? '/sales/orders-without-po'
+                        : '/sales/orders-with-po'
+                );
+            }
+        } finally {
+            setRestockNotNeededLoading(false);
         }
-
-        // }
-        // else {
-        //     setActiveAllograft(true)
-        //     setSelectedAddress(null)
-        //     setCurrentStep(2);
-        // }
-        // }
-    }
-
+    };
+    // const handleSubmitPlaceOrder = async (formValues) => {
+    //     setRequestRestockLoading(true);
+    //     try {
+    //         const address = selectedAddress || {};
+    //         const requestData = {
+    //             locationGroup: formValues?.locationGroup?.locationGroupName,
+    //             // addressName: selectedAddress?.addressName,
+    //             // address: selectedAddress?.address,
+    //             // addressId: selectedAddress?.addressId,
+    //             // addressCity: selectedAddress?.city,
+    //             // addressState: selectedAddress?.state,
+    //             // addressZip: selectedAddress?.zip,
+    //             // addressCode: selectedAddress?.code,
+    //             // addressCountry: selectedAddress?.country,
+    //             addressName: address?.addressName || address?.Name,
+    //             address: address?.address || address?.Street,
+    //             addressId: address?.addressId || address?.AddressID,
+    //             addressCity: address?.city || address?.City,
+    //             addressState: address?.state || address?.State,
+    //             addressZip: address?.zip || address?.Zip,
+    //             addressCode: address?.code || address?.Code,
+    //             addressCountry: address?.country || address?.Country,
+    //             carrier: selectedCarrier?.carrier_name,
+    //             carrierService: formValues?.carrierService?.carrierservice_name,
+    //             parts: partsData,
+    //             orderId: responseData?.sales_order_id || '',
+    //             salesRepId: responseData?.so_sales_rep_username || '',
+    //             salesRepUsername: responseData?.so_sales_rep_username || '',
+    //             isAlloGraft: false,
+    //             notes: formValues?.noteToFusion,
+    //             locationGroupId: formValues?.locationGroup?.locationGroupId,
+    //         }
+    //         const res = await inventory.restockRequestPlaceOrder(requestData)
+    //         if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //             if (allograftProducts.length === 0) {
+    //                 if (orderType === 'saved') {
+    //                     route.push('/sales/orders-without-po')
+    //                 } else {
+    //                     route.push('/sales/orders-with-po')
+    //                 }
+    //                 sessionStorage.removeItem('restockRequestInventory');
+    //                 removeFromCart();
+    //             } else {
+    //                 if (!partsData.length === 0) {
+    //                     setActiveAllograft(true)
+    //                     setSelectedAddress(null)
+    //                     setCurrentStep(2);
+    //                 }
+    //                 if (orderType === 'saved') {
+    //                     route.push('/sales/orders-without-po')
+    //                 } else {
+    //                     route.push('/sales/orders-with-po')
+    //                 }
+    //                 sessionStorage.removeItem('restockRequestInventory');
+    //                 removeFromCart();
+    //             }
+    //         }
+    //     } finally {
+    //         setRequestRestockLoading(false);
+    //     }
+    // }
 
     const handleSubmitPlaceOrder = async (formValues) => {
-        const address = selectedAddress || {};
-        const requestData = {
-            locationGroup: formValues?.locationGroup?.locationGroupName,
-            // addressName: selectedAddress?.addressName,
-            // address: selectedAddress?.address,
-            // addressId: selectedAddress?.addressId,
-            // addressCity: selectedAddress?.city,
-            // addressState: selectedAddress?.state,
-            // addressZip: selectedAddress?.zip,
-            // addressCode: selectedAddress?.code,
-            // addressCountry: selectedAddress?.country,
-            addressName: address?.addressName || address?.Name,
-            address: address?.address || address?.Street,
-            addressId: address?.addressId || address?.AddressID,
-            addressCity: address?.city || address?.City,
-            addressState: address?.state || address?.State,
-            addressZip: address?.zip || address?.Zip,
-            addressCode: address?.code || address?.Code,
-            addressCountry: address?.country || address?.Country,
-            carrier: selectedCarrier?.carrier_name,
-            carrierService: formValues?.carrierService?.carrierservice_name,
-            parts: partsData,
-            orderId: responseData?.sales_order_id || '',
-            salesRepId: responseData?.so_sales_rep_username || '',
-            salesRepUsername: responseData?.so_sales_rep_username || '',
-            isAlloGraft: false,
-            notes: formValues?.noteToFusion,
-            locationGroupId: formValues?.locationGroup?.locationGroupId,
+        setRequestRestockLoading(true);
+
+        try {
+            const address = selectedAddress || {};
+
+            const requestData = {
+                locationGroup: formValues?.locationGroup?.locationGroupName,
+                addressName: address?.addressName || address?.Name,
+                address: address?.address || address?.Street,
+                addressId: address?.addressId || address?.AddressID,
+                addressCity: address?.city || address?.City,
+                addressState: address?.state || address?.State,
+                addressZip: address?.zip || address?.Zip,
+                addressCode: address?.code || address?.Code,
+                addressCountry: address?.country || address?.Country,
+                carrier: selectedCarrier?.carrier_name,
+                carrierService: formValues?.carrierService?.carrierservice_name,
+                parts: partsData,
+                orderId: responseData?.sales_order_id || '',
+                salesRepId: responseData?.so_sales_rep_username || '',
+                salesRepUsername: responseData?.so_sales_rep_username || '',
+                isAlloGraft: false,
+                notes: formValues?.noteToFusion,
+                locationGroupId: formValues?.locationGroup?.locationGroupId,
+            };
+
+            const res = await inventory.restockRequestPlaceOrder(requestData);
+
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+
+                sessionStorage.removeItem('restockRequestInventory');
+                removeFromCart();
+
+                if (allograftProducts.length > 0 && partsData.length > 0) {
+                    setActiveAllograft(true);
+                    setSelectedAddress(null);
+                    setCurrentStep(2);
+                }
+
+                await route.push(
+                    orderType === 'saved'
+                        ? '/sales/orders-without-po'
+                        : '/sales/orders-with-po'
+                );
+            }
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setRequestRestockLoading(false);
         }
-        const res = await inventory.restockRequestPlaceOrder(requestData)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
+    };
+
+    const handleRestockRequestNotNeededAllograft = async () => {
+        setRestockNotNeededLoading(true);
+        try {
             if (allograftProducts.length === 0) {
                 if (orderType === 'saved') {
                     route.push('/sales/orders-without-po')
@@ -644,146 +747,113 @@ const restockRequestInventoryConfirmation = () => {
                 }
                 sessionStorage.removeItem('restockRequestInventory');
                 removeFromCart();
-            } else {
-                if (!partsData.length === 0) {
-                    setActiveAllograft(true)
-                    setSelectedAddress(null)
+            }
+            else {
+                if (partsData.length) {
+                    setActiveAllograft(false)
                     setCurrentStep(2);
-                }
-                if (orderType === 'saved') {
-                    route.push('/sales/orders-without-po')
                 } else {
-                    route.push('/sales/orders-with-po')
+                    if (orderType === 'saved') {
+                        route.push('/sales/orders-without-po')
+                    } else {
+                        route.push('/sales/orders-with-po')
+                    }
                 }
                 sessionStorage.removeItem('restockRequestInventory');
                 removeFromCart();
             }
+        } finally {
+            setRestockNotNeededLoading(false);
         }
-    }
-
-
-
-    const handleRestockRequestNotNeededAllograft = async () => {
-        // const res = await inventory.restockRequestNotNeeded(responseData?.sales_order_id)
-        // if (res.messageCode === 200 && res.messageType === 'success') {
-        // sessionStorage.removeItem('restockRequestInventory');
-        // removeFromCart();
-        // setCurrentStep(2)
-        // setActiveAllograft(false)
-        if (allograftProducts.length === 0) {
-            if (orderType === 'saved') {
-                route.push('/sales/orders-without-po')
-            } else {
-                route.push('/sales/orders-with-po')
-            }
-            sessionStorage.removeItem('restockRequestInventory');
-            removeFromCart();
-        }
-        else {
-            if (partsData.length) {
-                setActiveAllograft(false)
-                setCurrentStep(2);
-            } else {
-                if (orderType === 'saved') {
-                    route.push('/sales/orders-without-po')
-                } else {
-                    route.push('/sales/orders-with-po')
-                }
-            }
-            sessionStorage.removeItem('restockRequestInventory');
-            removeFromCart();
-        }
-
-        // } else {
-        //     setActiveAllograft(true)
-        //     setCurrentStep(2);
-        // }
-        //     sessionStorage.removeItem('restockRequestInventory');
-        //     removeFromCart();
-        // }
     }
 
     const handleSubmitAllograftPlaceOrder = async (formValues) => {
-        if (!selectedFacilityDetails?.is_fusion_facility) {
-            setValue('facility', '');
-            setSelectedFacility('');
-            defaultFacilityRef.current = null;
-            setSearchInput('');
-            // toast.error(
-            //     <>
-            //         Facility Not Eligible! <br />
-            //         The selected facility is not eligible for billing. Please select or create an eligible facility.
-            //     </>
-            // );
-            return;
-        }
+        setRequestRestockLoading(true);
 
-
-        const address = selectedFacilityAddress || {};
-        const formattedArriveByDate = formValues.arriveByDate
-            ? new Date(formValues.arriveByDate).toLocaleDateString('en-US', {
-                month: '2-digit',
-                day: '2-digit',
-                year: 'numeric',
-            })
-            : null;
-        const requestData = {
-            // addressName: selectedAddress?.addressName,
-            // address: selectedAddress?.address,
-            // addressId: selectedAddress?.addressId,
-            // addressCity: selectedAddress?.city,
-            // addressState: selectedAddress?.state,
-            // addressZip: selectedAddress?.zip,
-            // addressCode: selectedAddress?.code,
-            // addressCountry: selectedAddress?.country,
-            addressName: address?.addressName || address?.Name,
-            address: address?.address || address?.Street,
-            addressId: address?.addressId || address?.AddressID,
-            addressCity: address?.city || address?.City,
-            addressState: address?.state || address?.State,
-            addressZip: address?.zip || address?.Zip,
-            addressCode: address?.code || address?.Code,
-            addressCountry: address?.country || address?.Country,
-            carrier: formValues?.carrierAllo?.carrier_name,
-            carrierService: formValues?.carrierServiceAllo?.carrierservice_name,
-            parts: allograftProducts,
-            orderId: responseData?.sales_order_id || '',
-            salesRepId: responseData?.so_sales_rep_id || '',
-            salesRepUsername: responseData?.so_sales_rep_username || '',
-            facility: selectedFacilityDetails?.number,
-            noChargePo: formValues?.noChargePo,
-            arriveByDate: formattedArriveByDate,
-            isAlloGraft: true,
-            customerName: selectedFacilityDetails?.name,
-            notes: formValues?.noteToFusion
-        }
-
-
-        const res = await inventory.restockRequestPlaceOrder(requestData)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            // sessionStorage.removeItem('restockRequestInventory');
-            // removeFromCart();
-
-            if (partsData.length === 0) {
-                if (orderType === 'saved') {
-                    route.push('/sales/orders-without-po')
-                } else {
-                    route.push('/sales/orders-with-po')
-                }
-                sessionStorage.removeItem('restockRequestInventory');
-                removeFromCart();
-            } else {
-                setActiveAllograft(false)
-                setCurrentStep(2)
-                // else {
-                //     if (orderType === 'saved') {
-                //         route.push('/sales/orders-without-po')
-                //     } else {
-                //         route.push('/sales/orders-with-po')
-                //     }
-                // }
-
+        try {
+            if (!selectedFacilityDetails?.is_fusion_facility) {
+                setValue('facility', '');
+                setSelectedFacility('');
+                defaultFacilityRef.current = null;
+                setSearchInput('');
+                // toast.error(
+                //     <>
+                //         Facility Not Eligible! <br />
+                //         The selected facility is not eligible for billing. Please select or create an eligible facility.
+                //     </>
+                // );
+                return;
             }
+
+
+            const address = selectedFacilityAddress || {};
+            const formattedArriveByDate = formValues.arriveByDate
+                ? new Date(formValues.arriveByDate).toLocaleDateString('en-US', {
+                    month: '2-digit',
+                    day: '2-digit',
+                    year: 'numeric',
+                })
+                : null;
+            const requestData = {
+                // addressName: selectedAddress?.addressName,
+                // address: selectedAddress?.address,
+                // addressId: selectedAddress?.addressId,
+                // addressCity: selectedAddress?.city,
+                // addressState: selectedAddress?.state,
+                // addressZip: selectedAddress?.zip,
+                // addressCode: selectedAddress?.code,
+                // addressCountry: selectedAddress?.country,
+                addressName: address?.addressName || address?.Name,
+                address: address?.address || address?.Street,
+                addressId: address?.addressId || address?.AddressID,
+                addressCity: address?.city || address?.City,
+                addressState: address?.state || address?.State,
+                addressZip: address?.zip || address?.Zip,
+                addressCode: address?.code || address?.Code,
+                addressCountry: address?.country || address?.Country,
+                carrier: formValues?.carrierAllo?.carrier_name,
+                carrierService: formValues?.carrierServiceAllo?.carrierservice_name,
+                parts: allograftProducts,
+                orderId: responseData?.sales_order_id || '',
+                salesRepId: responseData?.so_sales_rep_id || '',
+                salesRepUsername: responseData?.so_sales_rep_username || '',
+                facility: selectedFacilityDetails?.number,
+                noChargePo: formValues?.noChargePo,
+                arriveByDate: formattedArriveByDate,
+                isAlloGraft: true,
+                customerName: selectedFacilityDetails?.name,
+                notes: formValues?.noteToFusion
+            }
+
+
+            const res = await inventory.restockRequestPlaceOrder(requestData)
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                // sessionStorage.removeItem('restockRequestInventory');
+                // removeFromCart();
+
+                if (partsData.length === 0) {
+                    if (orderType === 'saved') {
+                        route.push('/sales/orders-without-po')
+                    } else {
+                        route.push('/sales/orders-with-po')
+                    }
+                    sessionStorage.removeItem('restockRequestInventory');
+                    removeFromCart();
+                } else {
+                    setActiveAllograft(false)
+                    setCurrentStep(2)
+                    // else {
+                    //     if (orderType === 'saved') {
+                    //         route.push('/sales/orders-without-po')
+                    //     } else {
+                    //         route.push('/sales/orders-with-po')
+                    //     }
+                    // }
+
+                }
+            }
+        } finally {
+            setRequestRestockLoading(false);
         }
     }
 
@@ -1260,9 +1330,24 @@ const restockRequestInventoryConfirmation = () => {
                                         <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
                                     </Grid>
                                     <Grid className="rightSide" item xs={12} sm={12} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
-                                        <Button variant="outlined" onClick={handleRestockRequestNotNeeded}>Restocks Not Needed</Button>
+                                        <Button variant="outlined" onClick={handleRestockRequestNotNeeded} disabled={restockNotNeededLoading || requestRestockLoading}>
+                                            {restockNotNeededLoading ? (
+                                                <>
+                                                    <CircularProgress size={18} color="inherit" />
+                                                    &nbsp;Restocks Not Needed
+                                                </>
+                                            ) : (
+                                                'Restocks Not Needed'
+                                            )}</Button>
                                         {/* <Button variant="outlined" onClick={handleSaveProgressOrder}>Save Progress</Button> */}
-                                        <Button variant="contained" type='submit' disabled={isDisabled}>Request Restock</Button>
+                                        <Button variant="contained" type='submit' disabled={isDisabled || restockNotNeededLoading || requestRestockLoading}> {requestRestockLoading ? (
+                                            <>
+                                                <CircularProgress size={18} color="inherit" />
+                                                &nbsp;Requesting...
+                                            </>
+                                        ) : (
+                                            'Request Restock'
+                                        )}</Button>
                                     </Grid>
                                 </Grid>
 
@@ -1926,9 +2011,27 @@ const restockRequestInventoryConfirmation = () => {
                                         <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
                                     </Grid>
                                     <Grid className="rightSide" item xs={12} sm={12} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
-                                        <Button variant="outlined" onClick={handleRestockRequestNotNeededAllograft}>Restocks Not Needed</Button>
+                                        <Button variant="outlined" onClick={handleRestockRequestNotNeededAllograft} disabled={restockNotNeededLoading || requestRestockLoading}>{restockNotNeededLoading ? (
+                                            <>
+                                                <CircularProgress size={18} color="inherit" />
+                                                &nbsp;Restocks Not Needed
+                                            </>
+                                        ) : (
+                                            'Restocks Not Needed2'
+                                        )}</Button>
                                         {/* <Button variant="outlined" onClick={handleSaveProgressOrder}>Save Progress</Button> */}
-                                        <Button variant="contained" type='submit' disabled={isDisabledAllo}>Request Restock</Button>
+                                        <Button variant="contained" type='submit' disabled={
+                                            isDisabledAllo ||
+                                            restockNotNeededLoading ||
+                                            requestRestockLoading
+                                        }>  {requestRestockLoading ? (
+                                            <>
+                                                <CircularProgress size={18} color="inherit" />
+                                                &nbsp;Requesting...
+                                            </>
+                                        ) : (
+                                            'Request Restock'
+                                        )}</Button>
                                     </Grid>
                                 </Grid>
 

@@ -13,7 +13,8 @@ import {
     Radio,
     Checkbox,
     RadioGroup,
-    FormControl
+    FormControl,
+    CircularProgress
 } from '@mui/material'
 import { Icon } from '@iconify/react'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -62,7 +63,7 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
     const billFacility = useBillFacility()
     const skipEffectModalRef = useRef(false);
     const router = useRouter()
-
+    const [saveLoading, setSaveLoading] = useState(false);
     const [searchImplantTerm, setSearchImplantTerm] = useState('');
     const [filteredImplants, setFilteredImplants] = useState([]);
     const [isInputFocused, setIsInputFocused] = useState(false);
@@ -897,6 +898,8 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
     };
 
     const handleAdd = async () => {
+
+        if (saveLoading) return;
         const hasImplantItem = cartItems.some(item => item.item_type === "Implant");
         const hasAddOnItem = cartItems.some(item => item.item_type === "Add-ons");
 
@@ -904,26 +907,29 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
             toast.error("No line item selected. At least one Implant or Add-ons item must be selected to continue.");
             return;
         }
+        try {
+            setSaveLoading(true);
+
+            prevInvoiceFormatRef.current = null;
+            initialInvoiceFormatRef.current = null;
+            hasEnteredFirstTwoRef.current = false;
+            skipEffectRef.current = true;
+            onItemUpdated?.(cartItems);
 
 
-        prevInvoiceFormatRef.current = null;
-        initialInvoiceFormatRef.current = null;
-        hasEnteredFirstTwoRef.current = false;
-        skipEffectRef.current = true;
-        onItemUpdated?.(cartItems);
+            const updatedCartItems = [...cartItems];
 
-
-        const updatedCartItems = [...cartItems];
-
-        const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType, soNum)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            if (router?.query?.so_num) {
-                billFacility.fetchEditItem(router?.query?.so_num)
+            const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType, soNum)
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                if (router?.query?.so_num) {
+                    billFacility.fetchEditItem(router?.query?.so_num)
+                }
+                billFacility.fetchBillFacilities()
+                handleCloseWithReset()
             }
-            billFacility.fetchBillFacilities()
-            handleCloseWithReset()
+        } finally {
+            setSaveLoading(false);
         }
-
     };
 
 
@@ -1836,7 +1842,16 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
                     </Grid>
                 </DialogContent>
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained' color='warning' type='submit' onClick={handleAdd}>Save</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleAdd} disabled={saveLoading}
+                    >
+                        {saveLoading ? (
+                            <>
+                                <CircularProgress size={20} sx={{ color: "#fff", mr: 1 }} />
+                                Saving...
+                            </>
+                        ) : (
+                            "Save"
+                        )}</Button>
                 </DialogActions >
             </Dialog >
 
