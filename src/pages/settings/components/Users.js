@@ -968,139 +968,137 @@ const Users = () => {
         setLastLoginActivity(userDetails?.last_activity)
         setUserId(userDetails?.userID)
 
-        const roleData = visibilityRoleData.find(role => role.roleID === userDetails?.my_role_id);
-        const res = await roles.getRoleMenuDetails(roleData?.roleID);
+        // const roleData = visibilityRoleData.find(role => role.roleID === userDetails?.my_role_id);
+        // const res = await roles.getRoleMenuDetails(roleData?.roleID);
 
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            const defaultRole = visibilityRoleData.find(role => role.roleID === userDetails?.my_role_id);
-            const regionDataObj = regionData.find(region => region.region_name === userDetails?.regionName);
-            const userDivisionIds = userDetails?.user_divisions?.map(d => d.division_id) || [];
+        // if (res?.messageCode === 200 && res?.messageType === 'success') {
+        const defaultRole = visibilityRoleData.find(role => role.roleID === userDetails?.my_role_id);
+        const regionDataObj = regionData.find(region => region.region_name === userDetails?.regionName);
+        const userDivisionIds = userDetails?.user_divisions?.map(d => d.division_id) || [];
 
-            const divisionObjs = response?.data?.divisions
-                ?.map((division) =>
-                    userDivisionIds.includes(division.id)
-                        ? { id: division.id, name: division.name }
-                        : null
-                )
-                .filter(Boolean);
+        const divisionObjs = response?.data?.divisions
+            ?.map((division) =>
+                userDivisionIds.includes(division.id)
+                    ? { id: division.id, name: division.name }
+                    : null
+            )
+            .filter(Boolean);
 
-            const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
-                ? JSON.parse(userDetails?.custom_menu_accessibility)
-                : userDetails?.custom_menu_accessibility || [];
+        const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
+            ? JSON.parse(userDetails?.custom_menu_accessibility)
+            : userDetails?.custom_menu_accessibility || [];
 
-            if (storedCustomMenu && storedCustomMenu.length > 0) {
-                setAccessType('custom');
-            } else {
-                setAccessType('default');
-            }
-
-            const updatedDataToUse = userDetails?.custom_menu_accessibility && userDetails?.custom_menu_accessibility.length > 0
-                ? storedCustomMenu
-                : res?.data?.role_menu;
-            setUpdatedUserRolesData(updatedDataToUse);
-            setCustomMenuData(storedCustomMenu)
-            setInitialUserRolesData(updatedDataToUse);
-            if (!storedCustomMenu?.length) {
-                setDefaultMenuData(JSON.parse(JSON.stringify(res?.data?.role_menu)));
-            } else {
-                setDefaultMenuData([]);
-            }
-
-            setHideFacilityFields(false);
-            setHideSalesRepFields(false);
-            setHideDistributorFields(false);
-            setHideFusionEmpFields(false);
-            setHideOfficeAdmFields(false)
-            setHideAdditionalDistributorFields(false)
-
-            if (defaultRole?.roleID === 11) {
-                setHideFacilityFields(true)
-            } else if (defaultRole?.roleID === 3) {
-                setHideSalesRepFields(true)
-            } else if (defaultRole?.roleID === 2) {
-                setHideDistributorFields(true)
-            } else if (defaultRole?.roleID === 6) {
-                setHideFusionEmpFields(true)
-            } else if (defaultRole?.roleID === 10) {
-                setHideOfficeAdmFields(true)
-            } else if (defaultRole?.roleID === 30) {
-                setHideAdditionalDistributorFields(true)
-                setHideDistributorFields(true)  // role 30 needs commission rate ui too
-            }
-
-            const selectedNationalAccounts = (userDetails?.user_national_accounts_regions || [])
-                .map(id => (userDetails?.national_accounts_regions || []).find(acc => acc.id === id))
-                .filter(Boolean);
-
-            const formData = {
-                ...userDetails,
-                roles: defaultRole || null,
-                inRegions: regionDataObj || null,
-                general_menu_accessibility: userDetails?.general_settings_accessibility || [],
-                // ship_radio: userDetails?.ship_radio || 'Yes',
-                ship_radio: userDetails?.ship_inventory || 'Yes',
-                shipping_address: userDetails?.shipping_address || '',
-                shipping_city: userDetails?.shipping_city || '',
-                shipping_state: userDetails?.shipping_state || '',
-                shipping_zip: userDetails?.shipping_zip || '',
-                primary_area: userDetails?.primary_distribution_service_area || '',
-                secondary_area: userDetails?.secondary_distribution_service_area || '',
-                legal_name: userDetails?.distributor || '',
-                job_title: userDetails?.jobTitle || '',
-                // facilityVisibility: facilities?.filter(facility => parseInt(facility.id) === parseInt(userDetails?.facility_class_id)) || [],
-                facilityVisibility: facilities?.filter(facility => {
-                    const selectedIds = Array.isArray(userDetails?.facility_class_id)
-                        ? userDetails?.facility_class_id.map(id => parseInt(id))
-                        : [parseInt(userDetails?.facility_class_id)];
-
-                    return selectedIds.includes(parseInt(facility.id));
-                }) || [],
-                additionalDoctorVisibility: doctors?.filter(doctor => doctor.id === parseInt(userDetails?.custom_doctor)) || [],
-                facilityName: userDetails?.facility_locations?.facility_name || '',
-                facilityPhone: userDetails?.facility_locations?.facility_phone || '',
-                facilityState: userDetails?.facility_locations?.facility_state || '',
-                facilityCity: userDetails?.facility_locations?.facility_city || '',
-                facilityStreet: userDetails?.facility_locations?.facility_street || '',
-                facilityZip: userDetails?.facility_locations?.facility_zip || '',
-                facilityCountry: userDetails?.facility_locations?.facility_country || '',
-                productCategories: userDetails?.user_product_categories || [],
-                nationalAccountRegions: selectedNationalAccounts || [],
-                divisions: divisionObjs || [],
-                additionalDistributorVisibility: userDetails?.additional_distributors || [],
-                commission_rate_type: userDetails?.commission_rate_type || 'fixed',
-                commission_rate: userDetails?.commission_rate ?? '',
-            };
-            // setShippingAddress({
-            //     address: userDetails?.shipping_address || '',
-            //     city: userDetails?.shipping_city || '',
-            //     state: userDetails?.shipping_state || '',
-            //     zip: userDetails?.shipping_zip || '',
-            // });
-            const apiShipping = {
-                address: userDetails?.shipping_address || '',
-                city: userDetails?.shipping_city || '',
-                state: userDetails?.shipping_state || '',
-                zip: userDetails?.shipping_zip || '',
-            };
-
-            setShippingAddress(apiShipping);
-            const hasAddress =
-                apiShipping.address &&
-                apiShipping.city &&
-                apiShipping.state &&
-                apiShipping.zip;
-
-            setLastSavedShipping(hasAddress ? apiShipping : null);
-            // setLastSavedShipping({
-            //     address: userDetails?.shipping_address || '',
-            //     city: userDetails?.shipping_city || '',
-            //     state: userDetails?.shipping_state || '',
-            //     zip: userDetails?.shipping_zip || '',
-            // });
-            resetEdit(formData)
-            setShowEditButton(userDetails?.ship_inventory === 'No' && hasAddress);
-            setOpenEditUser(true)
+        if (storedCustomMenu && storedCustomMenu.length > 0) {
+            setAccessType('custom');
+        } else {
+            setAccessType('default');
         }
+
+        const updatedDataToUse = userDetails?.sidebar_menu_accessibility || []
+        setUpdatedUserRolesData(updatedDataToUse);
+        setCustomMenuData(storedCustomMenu)
+        setInitialUserRolesData(updatedDataToUse);
+        if (!storedCustomMenu?.length) {
+            setDefaultMenuData(JSON.parse(JSON.stringify(res?.data?.role_menu)));
+        } else {
+            setDefaultMenuData([]);
+        }
+
+        setHideFacilityFields(false);
+        setHideSalesRepFields(false);
+        setHideDistributorFields(false);
+        setHideFusionEmpFields(false);
+        setHideOfficeAdmFields(false)
+        setHideAdditionalDistributorFields(false)
+
+        if (defaultRole?.roleID === 11) {
+            setHideFacilityFields(true)
+        } else if (defaultRole?.roleID === 3) {
+            setHideSalesRepFields(true)
+        } else if (defaultRole?.roleID === 2) {
+            setHideDistributorFields(true)
+        } else if (defaultRole?.roleID === 6) {
+            setHideFusionEmpFields(true)
+        } else if (defaultRole?.roleID === 10) {
+            setHideOfficeAdmFields(true)
+        } else if (defaultRole?.roleID === 30) {
+            setHideAdditionalDistributorFields(true)
+            setHideDistributorFields(true)
+        }
+
+        const selectedNationalAccounts = (userDetails?.user_national_accounts_regions || [])
+            .map(id => (userDetails?.national_accounts_regions || []).find(acc => acc.id === id))
+            .filter(Boolean);
+
+        const formData = {
+            ...userDetails,
+            roles: defaultRole || null,
+            inRegions: regionDataObj || null,
+            general_menu_accessibility: userDetails?.general_settings_accessibility || [],
+            // ship_radio: userDetails?.ship_radio || 'Yes',
+            ship_radio: userDetails?.ship_inventory || 'Yes',
+            shipping_address: userDetails?.shipping_address || '',
+            shipping_city: userDetails?.shipping_city || '',
+            shipping_state: userDetails?.shipping_state || '',
+            shipping_zip: userDetails?.shipping_zip || '',
+            primary_area: userDetails?.primary_distribution_service_area || '',
+            secondary_area: userDetails?.secondary_distribution_service_area || '',
+            legal_name: userDetails?.distributor || '',
+            job_title: userDetails?.jobTitle || '',
+            // facilityVisibility: facilities?.filter(facility => parseInt(facility.id) === parseInt(userDetails?.facility_class_id)) || [],
+            facilityVisibility: facilities?.filter(facility => {
+                const selectedIds = Array.isArray(userDetails?.facility_class_id)
+                    ? userDetails?.facility_class_id.map(id => parseInt(id))
+                    : [parseInt(userDetails?.facility_class_id)];
+
+                return selectedIds.includes(parseInt(facility.id));
+            }) || [],
+            additionalDoctorVisibility: doctors?.filter(doctor => doctor.id === parseInt(userDetails?.custom_doctor)) || [],
+            facilityName: userDetails?.facility_locations?.facility_name || '',
+            facilityPhone: userDetails?.facility_locations?.facility_phone || '',
+            facilityState: userDetails?.facility_locations?.facility_state || '',
+            facilityCity: userDetails?.facility_locations?.facility_city || '',
+            facilityStreet: userDetails?.facility_locations?.facility_street || '',
+            facilityZip: userDetails?.facility_locations?.facility_zip || '',
+            facilityCountry: userDetails?.facility_locations?.facility_country || '',
+            productCategories: userDetails?.user_product_categories || [],
+            nationalAccountRegions: selectedNationalAccounts || [],
+            divisions: divisionObjs || [],
+            additionalDistributorVisibility: userDetails?.additional_distributors || [],
+            commission_rate_type: userDetails?.commission_rate_type || 'fixed',
+            commission_rate: userDetails?.commission_rate ?? '',
+        };
+        // setShippingAddress({
+        //     address: userDetails?.shipping_address || '',
+        //     city: userDetails?.shipping_city || '',
+        //     state: userDetails?.shipping_state || '',
+        //     zip: userDetails?.shipping_zip || '',
+        // });
+        const apiShipping = {
+            address: userDetails?.shipping_address || '',
+            city: userDetails?.shipping_city || '',
+            state: userDetails?.shipping_state || '',
+            zip: userDetails?.shipping_zip || '',
+        };
+
+        setShippingAddress(apiShipping);
+        const hasAddress =
+            apiShipping.address &&
+            apiShipping.city &&
+            apiShipping.state &&
+            apiShipping.zip;
+
+        setLastSavedShipping(hasAddress ? apiShipping : null);
+        // setLastSavedShipping({
+        //     address: userDetails?.shipping_address || '',
+        //     city: userDetails?.shipping_city || '',
+        //     state: userDetails?.shipping_state || '',
+        //     zip: userDetails?.shipping_zip || '',
+        // });
+        resetEdit(formData)
+        setShowEditButton(userDetails?.ship_inventory === 'No' && hasAddress);
+        setOpenEditUser(true)
+        // }
     };
 
 
@@ -1601,13 +1599,13 @@ const Users = () => {
                 secondary_area: data.secondary_area,
                 job_title: data.job_title,
                 myRegion: updatedRegion.regionID ?? data.regionID,
-                general_settings: data.general_menu_accessibility,
+                general_settings: isDefaultGeneralMenuAccessibility ? [] : data.general_menu_accessibility,
                 shipping_address: address,
                 shipping_city: city,
                 shipping_state: state,
                 shipping_zip: zip,
                 ship_inventory: data.ship_radio,
-                items,
+                items: isDefaultMenuAccessibility ? [] : updatedUserRolesData,
                 regionID: updatedRegion.regionID ?? data.regionID,
                 regionName: updatedRegion.region_name ?? data.region_name,
                 dist_or_salesrep: updatedRole,
@@ -2046,7 +2044,7 @@ const Users = () => {
     //APPROVED USERS
     const [paginationUserApproved, setPaginationUserApproved] = useState({ pageIndex: 0, pageSize: 10 });
     const memoizedColumnsUserApproved = useMemo(() => formColumns || [], [formColumns])
-    const [userApprovedGlobalFilter, setuserApprovedGlobalFilter] = useState('');
+    const [userApprovedGlobalFilter, setuserApprovedGlobalFilter] = useState('tarunsharma192@gmail.com');
     const [userApprovedSorting, setUserApprovedSorting] = useState([])
 
 
@@ -2181,59 +2179,18 @@ const Users = () => {
     const isPermissionChangedRef = useRef(false)
 
     const [deleteLoading, setDeleteLoading] = useState(false);
-    const prevAccessType = useRef(accessType);
-    const isInitialRender = useRef(true);
 
-    // useEffect(() => {
-    //     const handleDeleteAccessibility = async () => {
-    //         if (
-    //             prevAccessType.current === 'custom' &&
-    //             accessType === 'default' &&
-    //             userId
-    //         ) {
-    //             setDeleteLoading(true);
+    const handleDeleteAccessibility = async () => {
+        if (userId) {
+            setDeleteLoading(true);
 
-    //             try {
-    //                 await deleteUserCustomAccessibility(userId);
-    //             } finally {
-    //                 setDeleteLoading(false);
-    //             }
-    //         }
-
-    //         prevAccessType.current = accessType;
-    //     };
-
-    //     // handleDeleteAccessibility();
-    // }, [accessType, userId]);
-
-
-    useEffect(() => {
-        if (isInitialRender.current) {
-            prevAccessType.current = accessType;
-            isInitialRender.current = false;
-            return;
-        }
-
-        const handleDeleteAccessibility = async () => {
-            const changedFromCustomToDefault =
-                prevAccessType.current === 'custom' &&
-                accessType === 'default';
-
-            if (changedFromCustomToDefault && userId) {
-                setDeleteLoading(true);
-
-                try {
-                    await deleteUserCustomAccessibility(userId);
-                } finally {
-                    setDeleteLoading(false);
-                }
+            try {
+                await deleteUserCustomAccessibility(userId);
+            } finally {
+                setDeleteLoading(false);
             }
-
-            prevAccessType.current = accessType;
-        };
-
-        handleDeleteAccessibility();
-    }, [accessType, userId]);
+        }
+    };
 
     return (
         <>
@@ -3901,11 +3858,15 @@ const Users = () => {
                                     <FormControlLabel
                                         control={
                                             <Checkbox
-                                                checked={accessType === 'default'}
+                                                checked={
+                                                    // accessType === 'default'
+                                                    isDefaultGeneralMenuAccessibility && isDefaultMenuAccessibility
+                                                }
                                                 onChange={() => {
                                                     setAccessType('default')
                                                     setIsDefaultGeneralMenuAccessibility(true)
                                                     setIsDefaultMenuAccessibility(true)
+                                                    handleDeleteAccessibility()
                                                 }}
                                                 icon={<CheckBoxOutlineBlankIcon />}
                                                 checkedIcon={<CheckBoxIcon sx={{ color: '#fdb615' }} />}
@@ -3922,7 +3883,7 @@ const Users = () => {
                                     <FormControlLabel
                                         control={
                                             <Checkbox
-                                                checked={accessType === 'custom'}
+                                                checked={!isDefaultGeneralMenuAccessibility && !isDefaultMenuAccessibility}
                                                 onChange={() => {
                                                     setAccessType('custom')
                                                     setIsDefaultGeneralMenuAccessibility(false)
@@ -3937,7 +3898,7 @@ const Users = () => {
 
                                 </Box>
                             </Grid>
-                            {accessType === 'custom' && (
+                            {!isDefaultMenuAccessibility && (
                                 <Grid item xs={12} sm={6} md={6}>
                                     <Typography>Choose User Accessibility</Typography>
 
@@ -4412,45 +4373,46 @@ const Users = () => {
                                     </FormGroup>
                                 </Grid>
                             )}
-                            <Grid item xs={12} sm={6} md={6}>
-                                <Typography>
-                                    Choose General Admin Settings
-                                </Typography>
-                                <FormGroup>
-                                    {generalSettingsModule.map(({ id, name }) => (
-                                        <FormControlLabel
-                                            key={id}
-                                            control={
-                                                <Controller
-                                                    name="general_menu_accessibility"
-                                                    control={controlEdit}
-                                                    defaultValue={[]}
-                                                    render={({ field }) => (
-                                                        <Checkbox
-                                                            checked={field.value?.includes(id)}
-                                                            onChange={(e) => {
-                                                                const isChecked = e.target.checked;
+                            {!isDefaultGeneralMenuAccessibility && (
+                                <Grid item xs={12} sm={6} md={6}>
+                                    <Typography>
+                                        Choose General Admin Settings
+                                    </Typography>
+                                    <FormGroup>
+                                        {generalSettingsModule.map(({ id, name }) => (
+                                            <FormControlLabel
+                                                key={id}
+                                                control={
+                                                    <Controller
+                                                        name="general_menu_accessibility"
+                                                        control={controlEdit}
+                                                        defaultValue={[]}
+                                                        render={({ field }) => (
+                                                            <Checkbox
+                                                                checked={field.value?.includes(id)}
+                                                                onChange={(e) => {
+                                                                    const isChecked = e.target.checked;
 
-                                                                const newValue = isChecked
-                                                                    ? [...field.value, id]
-                                                                    : field.value.filter((val) => val !== id);
+                                                                    const newValue = isChecked
+                                                                        ? [...field.value, id]
+                                                                        : field.value.filter((val) => val !== id);
 
-                                                                field.onChange(newValue);
-                                                            }}
-                                                            sx={{
-                                                                '& .MuiSvgIcon-root': { color: 'black' },
-                                                                '& svg': { height: 20, width: 20 },
-                                                            }}
-                                                        />
-                                                    )}
-                                                />
-                                            }
-                                            label={name}
-                                        />
-                                    ))}
-                                </FormGroup>
-                            </Grid>
-
+                                                                    field.onChange(newValue);
+                                                                }}
+                                                                sx={{
+                                                                    '& .MuiSvgIcon-root': { color: 'black' },
+                                                                    '& svg': { height: 20, width: 20 },
+                                                                }}
+                                                            />
+                                                        )}
+                                                    />
+                                                }
+                                                label={name}
+                                            />
+                                        ))}
+                                    </FormGroup>
+                                </Grid>
+                            )}
                         </Grid>
 
                         <Box
