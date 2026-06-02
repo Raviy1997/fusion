@@ -72,7 +72,7 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
     const [price, setPrice] = useState('0.00')
     const [defaultPrice, setDefaultPrice] = useState('0.00')
     const [manualPrice, setManualPrice] = useState('0.00')
-
+    const [invoiceLoading, setInvoiceLoading] = useState(false);
     // const [invoiceFormat, setInvoiceFormat] = useState('No');
     const [cartItems, setCartItems] = useState([]);
 
@@ -88,7 +88,7 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
     const skipEffectRef = useRef(false);
     const skipNextCalculationRef = useRef(false);
     const [priceModified, setPriceModified] = useState(false);
-
+    const [implantLoading, setImplantLoading] = useState(false);
     const [addOnState, setAddOnState] = useState({});
     const [noneSelected, setNoneSelected] = useState(false);
     // const { product } = productDetails || {};
@@ -105,7 +105,7 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
 
     const [isOverrideRequested, setIsOverrideRequested] = useState(false);
     const [openEditItem, setOpenEditItem] = useState(false)
-
+    const [addOnLoading, setAddOnLoading] = useState('');
     const [lotError, setLotError] = useState(false);
 
     const [openLlOnly, setOpenLlOnly] = useState(false);
@@ -738,29 +738,33 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
         e.preventDefault();
 
         const customerName = selectedFacilityName || '';
+        try {
+            setImplantLoading(true);
+            const res = await productsArray.fetchLapiLockProductDetails({
+                productNumber: partNumber,
+                customerName: customerName,
+                itemLine: invoiceFormat,
+                fusionFacilityId: selectedCustomer?.fusion_facility_id
+            });
 
-        const res = await productsArray.fetchLapiLockProductDetails({
-            productNumber: partNumber,
-            customerName: customerName,
-            itemLine: invoiceFormat,
-            fusionFacilityId: selectedCustomer?.fusion_facility_id
-        });
 
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                let productData = res?.data?.products_details;
+                productData = {
+                    ...productData,
+                    default_unit_price: Number(productData.price).toFixed(2)
+                };
+                setLlProductDetails(productData);
+                setEditingItemId(null);
+                handleClickOpenEditItem(productData.partId, productData, 'add');
 
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            let productData = res?.data?.products_details;
-            productData = {
-                ...productData,
-                default_unit_price: Number(productData.price).toFixed(2)
-            };
-            setLlProductDetails(productData);
-            setEditingItemId(null);
-            handleClickOpenEditItem(productData.partId, productData, 'add');
-
+            }
         }
-    };
 
-
+        finally {
+            setImplantLoading(false);
+        }
+    }
 
     const handleRequestPriceOverride = () => {
         setIsOverrideRequested(prev => {
@@ -1038,24 +1042,27 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
 
         setAddOnState(prev => ({ ...prev, [code]: checked }));
         setValue(code, checked, { shouldDirty: true, shouldValidate: true });
+        try {
+            setAddOnLoading(code);
+            if (checked) {
+                if (noneSelected) {
+                    setNoneSelected(false);
+                    setValue('none', false, { shouldDirty: true, shouldValidate: true });
+                }
 
-        if (checked) {
-            if (noneSelected) {
-                setNoneSelected(false);
-                setValue('none', false, { shouldDirty: true, shouldValidate: true });
+                setPendingAddOnCode(code);
+
+                await handleProductDetail(event, code);
+
+                setOpenEditItem(true);
+            } else {
+                const item = cartItems.find(i => i.product_number === code);
+                if (item) handleRemoveCartItem(item.partId);
             }
-
-            setPendingAddOnCode(code);
-
-            await handleProductDetail(event, code);
-
-            setOpenEditItem(true);
-        } else {
-            const item = cartItems.find(i => i.product_number === code);
-            if (item) handleRemoveCartItem(item.partId);
+        } finally {
+            setAddOnLoading('');
         }
     };
-
     const [llProductResponse, setLlProductResponse] = useState(null)
 
     const handleRemoveCartItem = (partId) => {
@@ -1299,6 +1306,7 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
 
             const fetchData = async () => {
                 try {
+                    setInvoiceLoading(true);
                     const res = await productsArray.fetchLapiLockProductDetails({
                         products: productNumbers,
                         customerName: selectedFacilityName,
@@ -1319,6 +1327,8 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
                     }
                 } catch (err) {
                     console.error('Failed to fetch PercuFix product details:', err);
+                } finally {
+                    setInvoiceLoading(false);
                 }
             };
             if (!is3rdOr4th || cartItems.length === 0) return;
@@ -1467,7 +1477,11 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
                             </Box>
                             <Box className='surgery-list' sx={{ mb: 5 }}>
                                 <Typography className='required-title' variant="body2" sx={{ fontSize: '16px', mb: 1, mt: 1, fontWeight: 600, display: 'flex', alignItems: 'center' }}>
-                                    How Does the Facility Require the Invoice To Be Formatted? <Icon icon="mdi:asterisk" fontSize={20}></Icon>
+                                    How Does the Facility Require the Invoice To Be Formatted? {invoiceLoading ? (
+                                        <CircularProgress size={18} sx={{ ml: 1 }} />
+                                    ) : (
+                                        <Icon icon="mdi:asterisk" fontSize={20} />
+                                    )}
                                 </Typography>
                                 <Controller
                                     name="invoiceFormat"
@@ -1585,11 +1599,22 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
                                             }
                                         }}
                                         InputProps={{
+                                            // endAdornment: (
+                                            //     <InputAdornment position="end">
+                                            //         <IconButton color="inherit">
+                                            //             <Icon icon="mdi:search" />
+                                            //         </IconButton>
+                                            //     </InputAdornment>
+                                            // )
                                             endAdornment: (
                                                 <InputAdornment position="end">
-                                                    <IconButton color="inherit">
-                                                        <Icon icon="mdi:search" />
-                                                    </IconButton>
+                                                    {implantLoading ? (
+                                                        <CircularProgress size={18} sx={{ mr: 3 }} />
+                                                    ) : (
+                                                        <IconButton color="inherit">
+                                                            <Icon icon="mdi:search" />
+                                                        </IconButton>
+                                                    )}
                                                 </InputAdornment>
                                             )
                                         }}
@@ -1793,7 +1818,9 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
                                                                 )}
                                                             </Box>
                                                         }
-                                                        control={
+                                                        control={addOnLoading === addOn.code ? (
+                                                            <CircularProgress size={20} />
+                                                        ) : (
                                                             <Checkbox
                                                                 checked={!!addOnState[addOn.code]}
                                                                 onChange={(e) => {
@@ -1802,7 +1829,7 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
                                                                     handleAddOnToggle(addOn.code, checked, e);
                                                                 }}
                                                                 sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                                            />
+                                                            />)
                                                         }
                                                     />
                                                 )}

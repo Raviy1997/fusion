@@ -421,7 +421,7 @@ const AddCapCodesModalV2 = ({ open, handleClose, productDetails, soNum, searchPr
                                                     endAdornment: (
                                                         <InputAdornment position="end">
                                                             {searchLoading ? (
-                                                                <CircularProgress size={18} />
+                                                                <CircularProgress size={18} sx={{ mr: 3 }} />
                                                             ) : (
                                                                 <IconButton color="inherit">
                                                                     <Icon icon="mdi:search" />
