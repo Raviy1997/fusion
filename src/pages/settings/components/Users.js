@@ -998,11 +998,11 @@ const Users = () => {
         setUpdatedUserRolesData(updatedDataToUse);
         setCustomMenuData(storedCustomMenu)
         setInitialUserRolesData(updatedDataToUse);
-        if (!storedCustomMenu?.length) {
-            setDefaultMenuData(JSON.parse(JSON.stringify(res?.data?.role_menu)));
-        } else {
-            setDefaultMenuData([]);
-        }
+        // if (!storedCustomMenu?.length) {
+        //     setDefaultMenuData(JSON.parse(JSON.stringify(res?.data?.role_menu)));
+        // } else {
+        //     setDefaultMenuData([]);
+        // }
 
         setHideFacilityFields(false);
         setHideSalesRepFields(false);
