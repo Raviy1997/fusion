@@ -47,7 +47,7 @@ const AddCapCodesModalV2 = ({ open, handleClose, productDetails, soNum, searchPr
     const productsArray = featuredProducts()
     const billFacility = useBillFacility()
     const router = useRouter()
-
+    const [searchLoading, setSearchLoading] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedImplants, setSelectedImplants] = useState([]);
     const [filteredImplants, setFilteredImplants] = useState([]);
@@ -354,33 +354,43 @@ const AddCapCodesModalV2 = ({ open, handleClose, productDetails, soNum, searchPr
                                         onChange={async (event, newValue) => {
                                             const latestImplant = newValue[newValue.length - 1];
                                             if (!latestImplant) return;
-                                            const isAlreadyAdded = cartProducts?.some(
-                                                item => item.product_number === latestImplant.product_num
-                                            );
 
-                                            if (isAlreadyAdded) {
-                                                toast.error(
-                                                    <>
-                                                        Duplicate Item Detected
-                                                        <br />
-                                                        Item already added into the cart
-                                                    </>
+                                            setSearchLoading(true);
+
+                                            try {
+                                                const isAlreadyAdded = cartProducts?.some(
+                                                    item => item.product_number === latestImplant.product_num
                                                 );
-                                                return;
-                                            }
-                                            const isAdded = await handleProductDetail(
-                                                event,
-                                                latestImplant.product_num
-                                            );
-                                            if (isAdded) {
-                                                setSelectedImplants(prev => [...prev, latestImplant]);
-                                            }
-                                            if (inputRef.current) {
-                                                inputRef.current.blur();
-                                            }
-                                            setIsInputFocused(false);
-                                        }}
 
+                                                if (isAlreadyAdded) {
+                                                    toast.error(
+                                                        <>
+                                                            Duplicate Item Detected
+                                                            <br />
+                                                            Item already added into the cart
+                                                        </>
+                                                    );
+                                                    return;
+                                                }
+
+                                                const isAdded = await handleProductDetail(
+                                                    event,
+                                                    latestImplant.product_num
+                                                );
+
+                                                if (isAdded) {
+                                                    setSelectedImplants(prev => [...prev, latestImplant]);
+                                                }
+
+                                                if (inputRef.current) {
+                                                    inputRef.current.blur();
+                                                }
+
+                                                setIsInputFocused(false);
+                                            } finally {
+                                                setSearchLoading(false);
+                                            }
+                                        }}
                                         onInputChange={(event, newInputValue, reason) => {
                                             if (reason === "input") {
                                                 setSearchTerm(newInputValue);
@@ -410,9 +420,13 @@ const AddCapCodesModalV2 = ({ open, handleClose, productDetails, soNum, searchPr
                                                     ...params.InputProps,
                                                     endAdornment: (
                                                         <InputAdornment position="end">
-                                                            <IconButton color="inherit">
-                                                                <Icon icon="mdi:search" />
-                                                            </IconButton>
+                                                            {searchLoading ? (
+                                                                <CircularProgress size={18} />
+                                                            ) : (
+                                                                <IconButton color="inherit">
+                                                                    <Icon icon="mdi:search" />
+                                                                </IconButton>
+                                                            )}
                                                         </InputAdornment>
                                                     )
                                                 }}
@@ -696,13 +710,13 @@ const AddCapCodesModalV2 = ({ open, handleClose, productDetails, soNum, searchPr
                         type='submit'
                         onClick={handleAdd}
                         startIcon={
-                            adding ? <CircularProgress size={16} /> : <Icon icon="mdi:plus" />
+                            adding ? <CircularProgress size={16} /> : <></>
                         }
                     >
                         Add
                     </Button>
                 </DialogActions>
-            </Dialog>
+            </Dialog >
         </div >
     )
 }

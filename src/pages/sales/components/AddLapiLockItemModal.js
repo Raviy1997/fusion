@@ -62,7 +62,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     const productsArray = featuredProducts()
     const billFacility = useBillFacility()
     const router = useRouter()
-
+    const [invoiceLoading, setInvoiceLoading] = useState(false);
     const [searchImplantTerm, setSearchImplantTerm] = useState('');
     const [filteredImplants, setFilteredImplants] = useState([]);
     const [isInputFocused, setIsInputFocused] = useState(false);
@@ -1076,6 +1076,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
             const fetchData = async () => {
                 try {
+                    setInvoiceLoading(true);
                     const res = await productsArray.fetchLapiLockProductDetails({
                         products: productNumbers,
                         customerName: selectedFacilityName,
@@ -1096,6 +1097,8 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                     }
                 } catch (err) {
                     console.error('Failed to fetch LapiLock product details:', err);
+                } finally {
+                    setInvoiceLoading(false);
                 }
             };
 
@@ -1236,7 +1239,11 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                             </Box>
                             <Box className='surgery-list' sx={{ mb: 5 }}>
                                 <Typography className='required-title' variant="body2" sx={{ fontSize: '16px', mb: 1, mt: 1, fontWeight: 600, display: 'flex', alignItems: 'center' }}>
-                                    How Does the Facility Require the Invoice To Be Formatted? <Icon icon="mdi:asterisk" fontSize={20}></Icon>
+                                    How Does the Facility Require the Invoice To Be Formatted?
+                                    {invoiceLoading ? (
+                                        <CircularProgress size={18} sx={{ ml: 1 }} />
+                                    ) : <Icon icon="mdi:asterisk" fontSize={20}></Icon>}
+
                                 </Typography>
                                 <Controller
                                     name="invoiceFormat"

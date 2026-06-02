@@ -155,7 +155,8 @@ const addPo = () => {
     const isItemHasToplockProduct = responseData?.is_item_has_toplock_product || ''
     const toplockSkus = responseData?.toplock_skus || ''
     const isItemsHasOnlyToplockProduct = responseData?.is_items_has_only_toplock_product || ''
-
+    const [saveProgressLoading, setSaveProgressLoading] = useState(false);
+    const [submitOrderLoading, setSubmitOrderLoading] = useState(false);
     const mappedSurgeryTypes = (selectSurgeryType || []).map(item => ({
         id: item?.surgery_type_id,
         name: item?.surgery_type_name
@@ -454,10 +455,10 @@ const addPo = () => {
 
 
 
-    useEffect(() => {
-        const isLoading = billFacility.loading
-        setLoading(isLoading)
-    }, [billFacility.loading, setLoading])
+    // useEffect(() => {
+    //     const isLoading = billFacility.loading
+    //     setLoading(isLoading)
+    // }, [billFacility.loading, setLoading])
 
     useEffect(() => {
         const data = sessionStorage.getItem('addPoData')
@@ -702,7 +703,7 @@ const addPo = () => {
     }
 
     const handleSaveProgress = async (feedback = {}, override = false, isSaveProgress = false) => {
-        setDisabledButton(true)
+        setSaveProgressLoading(true)
         const res = await billFacility.saveOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
             submission_type: submissionType,
@@ -767,7 +768,7 @@ const addPo = () => {
                 const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
                 if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
                     sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
-                    setDisabledButton(false)
+                    setSaveProgressLoading(false)
                     route.push('/inventory/restockRequestInventoryConfirmation/')
                 }
             } else {
@@ -776,14 +777,14 @@ const addPo = () => {
                 } else {
                     route.push('/sales/orders-without-po/')
                 }
-                setDisabledButton(false)
+                setSaveProgressLoading(false)
             }
 
         }
     }
 
     const handleSubmitOrder = async (feedback = {}) => {
-        setDisabledButton(true)
+        setSubmitOrderLoading(true)
         const res = await billFacility.createOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
             submission_type: submissionType,
@@ -852,7 +853,7 @@ const addPo = () => {
                 const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
                 if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
                     sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
-                    setDisabledButton(false)
+                    setSubmitOrderLoading(false)
                     route.push('/inventory/restockRequestInventoryConfirmation/')
                 }
             } else {
@@ -861,7 +862,7 @@ const addPo = () => {
                 //     route.push('/sales/orders-without-po')
                 // } else {
                 // }
-                setDisabledButton(false)
+                setSubmitOrderLoading(false)
             }
         }
     }
@@ -1806,15 +1807,14 @@ const addPo = () => {
                                 <Grid className="rightSide" item xs={12} sm={12} md={8} lg={8} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
                                     {/* <Button variant="outlined" onClick={() => handleClickSaveProgress(false)}>Save Progress</Button> */}
                                     <SaveProgressButton
-                                        className={isFormValid() ? 'after' : 'before'}
+                                        className='after'
+                                        disabled={saveProgressLoading}
                                         onClick={() => {
-                                            setSaveProgressClicked(true)
-                                            // handleClickSaveProgress(false)
                                             setActionType('save')
                                             handleClickSaveProgress(false, true)
                                         }}
                                     >
-                                        Save Progress
+                                        {saveProgressLoading ? <> <CircularProgress color="inherit" size={20} sx={{ mr: 1 }} /> Saving...</> : 'Save Progress'}
                                     </SaveProgressButton>
                                     {/* <Button variant="outlined" disabled={!isFormValid()}
                                         onClick={handleClickSubmit}>Submit Order</Button> */}
@@ -1838,10 +1838,10 @@ const addPo = () => {
                                             // <Button variant="contained" disabled={!isFormValid()} onClick={handleClickSubmit}>Submit Order</Button>
                                             <SubmitOrderButton
                                                 className={isFormValid() ? 'after' : 'before'}
-                                                disabled={!isFormValid() || disabledButton}
+                                                disabled={!isFormValid() || submitOrderLoading}
                                                 onClick={handleClickSubmit}
                                             >
-                                                Submit Order
+                                                {submitOrderLoading ? <> <CircularProgress color="inherit" size={20} sx={{ mr: 1 }} /> Submitting...</> : 'Submit Order'}
                                             </SubmitOrderButton>
                                         )
                                     }

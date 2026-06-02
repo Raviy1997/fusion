@@ -452,6 +452,7 @@ const billFacilityConfirm = () => {
         }
     }
     const [saveLoading, setSaveLoading] = useState(false)
+    const [overrideLoading, setOverrideLoading] = useState(false);
     const [submitLoading, setSubmitLoading] = useState(false)
     const handleUnderstandClick = () => {
         setFormData(prev => ({
@@ -1986,14 +1987,22 @@ const billFacilityConfirm = () => {
                                     {responseData?.is_item_has_override_price_request === 'Yes' && !pendingFloorOverride && !pendingFloorOverrideRef.current && responseData?.my_role_id !== 1 && responseData?.my_role_id != 16 ? (
                                         <SubmitOrderButton
                                             className={isFormValid() ? 'after' : 'before'}
-                                            disabled={!isFormValid() || disabledButton}
+                                            disabled={!isFormValid() || disabledButton || saveLoading}
                                             onClick={() => {
-                                                handleClickOpenOverriderRequest()
-                                                setActionType('save')
-                                                setSaveProgressClicked(false)
+                                                // setOverrideLoading(true);
+                                                handleClickOpenOverriderRequest();
+                                                setActionType('override');
+                                                setSaveProgressClicked(false);
                                             }}
                                         >
-                                            Submit Override Request
+                                            {overrideLoading ? (
+                                                <>
+                                                    <CircularProgress size={20} color="inherit" />
+                                                    Submitting...
+                                                </>
+                                            ) : (
+                                                'Submit Override Request'
+                                            )}
                                         </SubmitOrderButton>
                                     ) : (
                                         <SubmitOrderButton

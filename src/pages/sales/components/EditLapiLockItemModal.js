@@ -63,7 +63,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
     const billFacility = useBillFacility()
     const skipEffectModalRef = useRef(false);
     const router = useRouter()
-
+    const [invoiceLoading, setInvoiceLoading] = useState(false);
     const [searchImplantTerm, setSearchImplantTerm] = useState('');
     const [filteredImplants, setFilteredImplants] = useState([]);
     const [isInputFocused, setIsInputFocused] = useState(false);
@@ -1308,6 +1308,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
 
             const fetchData = async () => {
                 try {
+                    setInvoiceLoading(true);
                     const res = await productsArray.fetchLapiLockProductDetails({
                         products: productNumbers,
                         customerName: selectedFacilityName,
@@ -1328,6 +1329,8 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                     }
                 } catch (err) {
                     console.error('Failed to fetch LapiLock product details:', err);
+                } finally {
+                    setInvoiceLoading(false);
                 }
             };
             if (!is3rdOr4th || cartItems.length === 0) return;
@@ -1477,7 +1480,13 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                             </Box>
                             <Box className='surgery-list' sx={{ mb: 5 }}>
                                 <Typography className='required-title' variant="body2" sx={{ fontSize: '16px', mb: 1, mt: 1, fontWeight: 600, display: 'flex', alignItems: 'center' }}>
-                                    How Does the Facility Require the Invoice To Be Formatted? <Icon icon="mdi:asterisk" fontSize={20}></Icon>
+                                    How Does the Facility Require the Invoice To Be Formatted?
+                                    {invoiceLoading ? (
+                                        <CircularProgress
+                                            size={18}
+                                            sx={{ ml: 1 }}
+                                        />
+                                    ) : <Icon icon="mdi:asterisk" fontSize={20}> </Icon>}
                                 </Typography>
                                 <Controller
                                     name="invoiceFormat"
