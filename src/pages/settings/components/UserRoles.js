@@ -928,7 +928,12 @@ const UserRoles = () => {
             {/* ADD USER ROLE MODAL */}
             <Dialog
                 open={openAddRole}
-                onClose={handleCloseAddRole}
+                onClose={(event, reason) => {
+                    if (reason === 'backdropClick' || reason === 'escapeKeyDown') {
+                        return;
+                    }
+                    handleCloseAddRole()
+                }}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible', width: '100%', maxWidth: '550px' } }}
             >
@@ -1101,9 +1106,14 @@ const UserRoles = () => {
             {/* EDIT ROLE MODAL */}
             <Dialog
                 open={openEditRole}
-                onClose={handleEditClose}
+                onClose={(event, reason) => {
+                    if (reason === 'backdropClick' || reason === 'escapeKeyDown') {
+                        return;
+                    }
+                    handleEditClose()
+                }}
                 aria-labelledby='customized-dialog-title'
-                sx={{ '& .MuiDialog-paper': { overflow: 'visible', width: '100%', maxWidth: '610px' } }}
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible', width: '100%', maxWidth: '900px' } }}
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
                     <Typography variant='h6' component='span' color="white">

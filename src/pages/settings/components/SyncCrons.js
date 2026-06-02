@@ -712,7 +712,13 @@ const SyncCrons = () => {
 
             <Dialog
                 open={openWarningModal}
-                onClose={handleCloseModal}
+                onClose={(event, reason) => {
+                    if (reason === 'backdropClick' || reason === 'escapeKeyDown') {
+                        return
+                    }
+                    handleCloseModal()
+
+                }}
                 aria-labelledby='customized-dialog-title'
                 hideBackdrop
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible', zIndex: (theme) => theme.zIndex.modal + 1 } }}

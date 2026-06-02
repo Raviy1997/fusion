@@ -125,11 +125,11 @@ const SettingPage = () => {
 
   const tabContentMap = {
     1: (<Announcement />),
-    // 2: (<CapCodes />),
+    2: (<CapCodes />),
     3: (<CycleCount />),
     17: (<SterileKits />),
     4: (<Divisions />),
-    // 5: (<Distributors />),
+    5: (<Distributors />),
     12: (<NationalAccountsMap />),
     6: (<FeatureProducts />),
     8: (<FusionAddress />),
