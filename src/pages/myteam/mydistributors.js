@@ -1046,7 +1046,7 @@ const Mydistributors = () => {
       </Box>
 
       <Card sx={{ p: 0, overflow: 'hidden', width: '100%', maxWidth: '100%', minWidth: 0 }}>
-        {visibilityRoleData.length > 0 && (
+        {isInviteNewMemberPermission && (
           <Box
             sx={{
               display: 'flex',
