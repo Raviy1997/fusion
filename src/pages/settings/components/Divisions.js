@@ -56,7 +56,6 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 const ITEM_HEIGHT = 48
 const ITEM_PADDING_TOP = 8
 
-
 const schema = yup.object().shape({
     name: yup.string().required('Name is required'),
 })
@@ -94,9 +93,9 @@ const Divisions = () => {
             ),
         },
     ], []);
-const [addDivisionLoading, setAddDivisionLoading] = useState(false)
-const [editDivisionLoading, setEditDivisionLoading] = useState(false)
-const [deleteDivisionLoading, setDeleteDivisionLoading] = useState(false)
+    const [addDivisionLoading, setAddDivisionLoading] = useState(false)
+    const [editDivisionLoading, setEditDivisionLoading] = useState(false)
+    const [deleteDivisionLoading, setDeleteDivisionLoading] = useState(false)
 
     // const groupData = locationGroup()
     const divisions = useDivisions()
@@ -174,23 +173,23 @@ const [deleteDivisionLoading, setDeleteDivisionLoading] = useState(false)
     //     }
     // }
 
-const onSubmit = async (data) => {
-    try {
-        setAddDivisionLoading(true)
+    const onSubmit = async (data) => {
+        try {
+            setAddDivisionLoading(true)
 
-        const res = await divisions.addDivision(data)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            reset()
-            handleCloseAddRole()
-            setSelectedRow(null)
+            const res = await divisions.addDivision(data)
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                reset()
+                handleCloseAddRole()
+                setSelectedRow(null)
+            }
+
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setAddDivisionLoading(false)
         }
-
-    } catch (err) {
-        console.error(err)
-    } finally {
-        setAddDivisionLoading(false)
     }
-}
 
     const handleEdit = (row) => {
         setSelectedRow(row)
@@ -212,28 +211,28 @@ const onSubmit = async (data) => {
     //         setSelectedRow(null)
     //     }
     // }
-const handleEditDivisionSubmit = async (data) => {
-    try {
-        setEditDivisionLoading(true)
+    const handleEditDivisionSubmit = async (data) => {
+        try {
+            setEditDivisionLoading(true)
 
-        const formattedData = {
-            divisionID: selectedRow?.id,
-            divisionName: data.name,
+            const formattedData = {
+                divisionID: selectedRow?.id,
+                divisionName: data.name,
+            }
+
+            const res = await divisions.updateDivision(formattedData)
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                reset()
+                handleEditClose()
+                setSelectedRow(null)
+            }
+
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setEditDivisionLoading(false)
         }
-
-        const res = await divisions.updateDivision(formattedData)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            reset()
-            handleEditClose()
-            setSelectedRow(null) 
-        }
-
-    } catch (err) {
-        console.error(err)
-    } finally {
-        setEditDivisionLoading(false)
     }
-}
 
     // const handleDeleteDivisionSubmit = async (e) => {
     //     e.preventDefault()
@@ -246,26 +245,26 @@ const handleEditDivisionSubmit = async (data) => {
     //         }
     //     }
     // }
-const handleDeleteDivisionSubmit = async (e) => {
-    e.preventDefault()
+    const handleDeleteDivisionSubmit = async (e) => {
+        e.preventDefault()
 
-    try {
-        setDeleteDivisionLoading(true)
+        try {
+            setDeleteDivisionLoading(true)
 
-        if (selectedRow?.id) {
-            const res = await divisions.deleteDivision(selectedRow.id)
-            if (res?.messageCode === 200 && res?.messageType === 'success') {
-                handleClickDeleteClose()
-                setSelectedRow(null)
+            if (selectedRow?.id) {
+                const res = await divisions.deleteDivision(selectedRow.id)
+                if (res?.messageCode === 200 && res?.messageType === 'success') {
+                    handleClickDeleteClose()
+                    setSelectedRow(null)
+                }
             }
-        }
 
-    } catch (err) {
-        console.error(err)
-    } finally {
-        setDeleteDivisionLoading(false)
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setDeleteDivisionLoading(false)
+        }
     }
-}
 
 
     const handleAddRoleClickOpen = () => setOpenAddRole(true)
@@ -640,10 +639,10 @@ const handleDeleteDivisionSubmit = async (e) => {
                     <DialogActions >
                         <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
                         <Button variant='contained' color='warning' type='submit' disabled={addDivisionLoading}
->
-  {addDivisionLoading ? (
-    <CircularProgress size={20} sx={{ color: '#fff' }} />
-  ) : 'Save'}</Button>
+                        >
+                            {addDivisionLoading ? (
+                                <CircularProgress size={20} sx={{ color: '#fff' }} />
+                            ) : 'Save'}</Button>
                     </DialogActions >
                 </form>
             </Dialog >
@@ -678,11 +677,11 @@ const handleDeleteDivisionSubmit = async (e) => {
 
                         <DialogActions >
                             <Button onClick={handleEditClose} variant='outlined'>Close</Button>
-                            <Button variant='contained' color='warning' type='submit'  disabled={editDivisionLoading}
->
-  {editDivisionLoading ? (
-    <CircularProgress size={20} sx={{ color: '#fff' }} />
-  ) : 'Save'}</Button>
+                            <Button variant='contained' color='warning' type='submit' disabled={editDivisionLoading}
+                            >
+                                {editDivisionLoading ? (
+                                    <CircularProgress size={20} sx={{ color: '#fff' }} />
+                                ) : 'Save'}</Button>
                         </DialogActions >
                     </form>
 
@@ -711,10 +710,10 @@ const handleDeleteDivisionSubmit = async (e) => {
                     <DialogActions >
                         <Button onClick={handleClickDeleteClose} variant='outlined'>No</Button>
                         <Button variant='contained' color='warning' type='submit' disabled={deleteDivisionLoading}
->
-  {deleteDivisionLoading ? (
-    <CircularProgress size={20} sx={{ color: '#fff' }} />
-  ) : 'Yes'}</Button>
+                        >
+                            {deleteDivisionLoading ? (
+                                <CircularProgress size={20} sx={{ color: '#fff' }} />
+                            ) : 'Yes'}</Button>
                     </DialogActions >
                 </form>
             </Dialog >

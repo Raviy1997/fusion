@@ -1377,7 +1377,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                             endAdornment: (
                                                 <InputAdornment position="end">
                                                     {implantLoading ? (
-                                                        <CircularProgress size={20} />
+                                                        <CircularProgress size={20} sx={{ mr: 3 }} />
                                                     ) : (
                                                         <IconButton color="inherit">
                                                             <Icon icon="mdi:search" />
@@ -1604,25 +1604,54 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                         //         sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
                                                         //     />
                                                         // }
+                                                        // control={
+                                                        //     addOnLoading === addOn.code ? (
+                                                        //         <CircularProgress size={20} sx={{ mr: 1 }} />
+                                                        //     ) : (
+                                                        //         <Checkbox
+                                                        //             checked={!!addOnState[addOn.code]}
+                                                        //             onChange={(e) => {
+                                                        //                 const checked = e.target.checked;
+                                                        //                 field.onChange(checked);
+                                                        //                 handleAddOnToggle(addOn.code, checked, e);
+                                                        //             }}
+                                                        //             sx={{
+                                                        //                 '& .MuiSvgIcon-root': {
+                                                        //                     color: 'black',
+                                                        //                     borderColor: 'black'
+                                                        //                 }
+                                                        //             }}
+                                                        //         />
+                                                        //     )
+                                                        // }
                                                         control={
-                                                            addOnLoading === addOn.code ? (
-                                                                <CircularProgress size={20} />
-                                                            ) : (
-                                                                <Checkbox
-                                                                    checked={!!addOnState[addOn.code]}
-                                                                    onChange={(e) => {
-                                                                        const checked = e.target.checked;
-                                                                        field.onChange(checked);
-                                                                        handleAddOnToggle(addOn.code, checked, e);
-                                                                    }}
-                                                                    sx={{
-                                                                        '& .MuiSvgIcon-root': {
-                                                                            color: 'black',
-                                                                            borderColor: 'black'
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            )
+                                                            <Box
+                                                                sx={{
+                                                                    width: 42,
+                                                                    display: 'flex',
+                                                                    justifyContent: 'center',
+                                                                    alignItems: 'center'
+                                                                }}
+                                                            >
+                                                                {addOnLoading === addOn.code ? (
+                                                                    <CircularProgress size={18} />
+                                                                ) : (
+                                                                    <Checkbox
+                                                                        checked={!!addOnState[addOn.code]}
+                                                                        onChange={(e) => {
+                                                                            const checked = e.target.checked;
+                                                                            field.onChange(checked);
+                                                                            handleAddOnToggle(addOn.code, checked, e);
+                                                                        }}
+                                                                        sx={{
+                                                                            '& .MuiSvgIcon-root': {
+                                                                                color: 'black',
+                                                                                borderColor: 'black'
+                                                                            }
+                                                                        }}
+                                                                    />
+                                                                )}
+                                                            </Box>
                                                         }
                                                     />
                                                 )}

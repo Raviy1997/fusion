@@ -980,7 +980,7 @@ const Regions = () => {
                     <DialogActions>
                         <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
                         <Button variant='contained' color='warning' type='submit' disabled={addRegionLoading}>
-                            {addRegionLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save Region & Create Branch'}</Button>
+                            {addRegionLoading ? <> <CircularProgress size={20} sx={{ color: '#fff' }} /> Save Region & Create Branch </> : 'Save Region & Create Branch'}</Button>
                     </DialogActions>
                 </form>
             </Dialog>

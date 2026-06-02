@@ -29,7 +29,8 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
-    MenuItem
+    MenuItem,
+    CircularProgress
 } from '@mui/material'
 
 import * as source from 'src/views/forms/form-elements/autocomplete/AutocompleteSourceCode'
@@ -140,7 +141,7 @@ const paginationModel = { page: 0, pageSize: 5 };
 const Distributors = () => {
     const distributorsLocationGroups = useDistributors()
     const { setLoading } = useSpinner()
-
+    const [addLocationLoading, setAddLocationLoading] = useState(false);
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
@@ -194,9 +195,15 @@ const Distributors = () => {
 
 
     const onSubmit = async (data) => {
-        const res = await distributorsLocationGroups.saveLocationGroup(data?.locationGroupName)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleCloseAddLocation()
+        try {
+            setAddLocationLoading(true);
+            const res = await distributorsLocationGroups.saveLocationGroup(data?.locationGroupName)
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                handleCloseAddLocation()
+            }
+        }
+        finally {
+            setAddLocationLoading(false);
         }
     }
 
@@ -334,7 +341,25 @@ const Distributors = () => {
                     </DialogContent>
                     <DialogActions >
                         <Button onClick={handleCloseAddLocation} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
+                        <Button
+                            variant='contained'
+                            color='warning'
+                            type='submit'
+                            disabled={addLocationLoading}
+                        >
+                            {addLocationLoading ? (
+                                <>
+                                    <CircularProgress
+                                        size={20}
+                                        color="inherit"
+                                        sx={{ mr: 1 }}
+                                    />
+                                    Saving...
+                                </>
+                            ) : (
+                                'Save'
+                            )}
+                        </Button>
                     </DialogActions >
                 </form>
             </Dialog >

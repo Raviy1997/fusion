@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 // ** MUI Imports
 import {
@@ -37,8 +37,8 @@ const FusionAddress = (props) => {
     const { setLoading } = useSpinner()
     const data = address?.fusionAddress
     const loader = address.loading
-
-
+    const [saveLoading, setSaveLoading] = useState(false);
+    const [initialLoading, setInitialLoading] = useState(true);
 
     const {
         control,
@@ -60,26 +60,45 @@ const FusionAddress = (props) => {
     })
 
     const onSubmit = async (formData) => {
-        const payload = {
-            location_group: formData.locationGroup,
-            address_name: formData.addressName,
-            address: formData.address,
-            city: formData.city,
-            state: formData.state,
-            zip_code: formData.zip,
-            country: formData.country,
-            fax: formData.fax
-        }
+        try {
+            setSaveLoading(true);
 
-        const res = await address.saveFusionAddress(payload)
-        if (res.messageCode === 200) {
-            address.fetchFusionAddress()
+            const payload = {
+                location_group: formData.locationGroup,
+                address_name: formData.addressName,
+                address: formData.address,
+                city: formData.city,
+                state: formData.state,
+                zip_code: formData.zip,
+                country: formData.country,
+                fax: formData.fax
+            }
+
+            const res = await address.saveFusionAddress(payload)
+            if (res.messageCode === 200) {
+                address.fetchFusionAddress()
+            }
+        }
+        finally {
+            setSaveLoading(false);
         }
     }
 
+    // useEffect(() => {
+    //     address.fetchFusionAddress()
+    // }, [])
     useEffect(() => {
-        address.fetchFusionAddress()
-    }, [])
+        const loadData = async () => {
+            try {
+                setInitialLoading(true);
+                await address.fetchFusionAddress();
+            } finally {
+                setInitialLoading(false);
+            }
+        };
+
+        loadData();
+    }, []);
 
     useEffect(() => {
         if (data) {
@@ -108,7 +127,8 @@ const FusionAddress = (props) => {
                     <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#FDB615' }}>
                         Fusion Address
                     </Typography>
-                    {loader ? (
+                    {/* {loader ? (  */}
+                    {initialLoading ? (
                         <Grid container justifyContent="center" alignItems="center" sx={{ minHeight: 200 }}>
                             <CircularProgress
                                 size={40}
@@ -246,13 +266,25 @@ const FusionAddress = (props) => {
 
                                     )}
                                 />
+
                                 <Button
                                     type='submit'
                                     variant='contained'
                                     color='warning'
-                                    disabled={loader || !isDirty}
+                                    disabled={saveLoading || !isDirty}
                                 >
-                                    Save Changes
+                                    {saveLoading ? (
+                                        <>
+                                            <CircularProgress
+                                                size={20}
+                                                color="inherit"
+                                                sx={{ mr: 1 }}
+                                            />
+                                            Saving...
+                                        </>
+                                    ) : (
+                                        'Save Changes'
+                                    )}
                                 </Button>
                             </Grid>
                         </Grid>

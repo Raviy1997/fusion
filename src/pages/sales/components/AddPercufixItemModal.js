@@ -51,7 +51,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
     const productsArray = featuredProducts()
     const billFacility = useBillFacility()
     const router = useRouter()
-
+    const [addOnLoading, setAddOnLoading] = useState('');
     const [searchImplantTerm, setSearchImplantTerm] = useState('');
     const [filteredImplants, setFilteredImplants] = useState([]);
     const [isInputFocused, setIsInputFocused] = useState(false);
@@ -60,7 +60,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
     const [manualPrice, setManualPrice] = useState('0.00')
     const [invoiceFormat, setInvoiceFormat] = useState('PBCO');
     const [cartItems, setCartItems] = useState([]);
-
+    const [invoiceLoading, setInvoiceLoading] = useState('');
     const [pfProductDetails, setPfProductDetails] = useState(null);
     const [pendingAddOn, setPendingAddOn] = useState(null);
     const [editingItemId, setEditingItemId] = useState(null);
@@ -70,7 +70,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
     const skipEffectRef = useRef(false);
     const [priceModified, setPriceModified] = useState(false);
 
-
+    const [implantLoading, setImplantLoading] = useState(false);
     const [addOnState, setAddOnState] = useState({});
     const [noneSelected, setNoneSelected] = useState(false);
 
@@ -527,27 +527,32 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
 
     const handleProductDetail = async (e, partNumber) => {
         e.preventDefault();
+        try {
+            setImplantLoading(true);
 
-        const customerName = selectedFacilityName || '';
+            const customerName = selectedFacilityName || '';
 
-        const res = await productsArray.fetchLapiLockProductDetails({
-            productNumber: partNumber,
-            customerName: customerName,
-            itemLine: invoiceFormat,
-            fusionFacilityId: selectedCustomer?.fusion_facility_id || ''
-        });
+            const res = await productsArray.fetchLapiLockProductDetails({
+                productNumber: partNumber,
+                customerName: customerName,
+                itemLine: invoiceFormat,
+                fusionFacilityId: selectedCustomer?.fusion_facility_id || ''
+            });
 
 
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            let productData = res?.data?.products_details;
-            productData = {
-                ...productData,
-                default_unit_price: Number(productData.price).toFixed(2)
-            };
-            setPfProductDetails(productData);
-            setEditingItemId(null);
-            handleClickOpenEditItem(productData.partId, productData, 'add');
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                let productData = res?.data?.products_details;
+                productData = {
+                    ...productData,
+                    default_unit_price: Number(productData.price).toFixed(2)
+                };
+                setPfProductDetails(productData);
+                setEditingItemId(null);
+                handleClickOpenEditItem(productData.partId, productData, 'add');
 
+            }
+        } finally {
+            setImplantLoading(false);
         }
     };
 
@@ -775,16 +780,21 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
         setValue(code, checked, { shouldDirty: true, shouldValidate: true });
 
         if (checked) {
-            if (noneSelected) {
-                setNoneSelected(false);
-                setValue('none', false, { shouldDirty: true, shouldValidate: true });
+            try {
+                setAddOnLoading(code);
+                if (noneSelected) {
+                    setNoneSelected(false);
+                    setValue('none', false, { shouldDirty: true, shouldValidate: true });
+                }
+
+                setPendingAddOnCode(code);
+
+                await handleProductDetail(event, code);
+
+                setOpenEditItem(true);
+            } finally {
+                setAddOnLoading('');
             }
-
-            setPendingAddOnCode(code);
-
-            await handleProductDetail(event, code);
-
-            setOpenEditItem(true);
         } else {
             const item = cartItems.find(i => i.product_number === code);
             if (item) handleRemoveCartItem(item.partId);
@@ -1014,6 +1024,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
 
             const fetchData = async () => {
                 try {
+                    setInvoiceLoading(true);
                     const res = await productsArray.fetchLapiLockProductDetails({
                         products: productNumbers,
                         customerName: selectedFacilityName,
@@ -1034,6 +1045,9 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
                     }
                 } catch (err) {
                     console.error('Failed to fetch PercuFix product details:', err);
+                }
+                finally {
+                    setInvoiceLoading(false);
                 }
             };
 
@@ -1172,7 +1186,14 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
                             </Box>
                             <Box className='surgery-list' sx={{ mb: 5 }}>
                                 <Typography className='required-title' variant="body2" sx={{ fontSize: '16px', mb: 1, mt: 1, fontWeight: 600, display: 'flex', alignItems: 'center' }}>
-                                    How Does the Facility Require the Invoice To Be Formatted? <Icon icon="mdi:asterisk" fontSize={20}></Icon>
+                                    How Does the Facility Require the Invoice To Be Formatted? {invoiceLoading ? (
+                                        <CircularProgress
+                                            size={18}
+                                            sx={{ ml: 1 }}
+                                        />
+                                    ) : (
+                                        <Icon icon="mdi:asterisk" fontSize={20} />
+                                    )}
                                 </Typography>
                                 <Controller
                                     name="invoiceFormat"
@@ -1290,11 +1311,22 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
                                             }
                                         }}
                                         InputProps={{
+                                            // endAdornment: (
+                                            //     <InputAdornment position="end">
+                                            //         <IconButton color="inherit">
+                                            //             <Icon icon="mdi:search" />
+                                            //         </IconButton>
+                                            //     </InputAdornment>
+                                            // )
                                             endAdornment: (
                                                 <InputAdornment position="end">
-                                                    <IconButton color="inherit">
-                                                        <Icon icon="mdi:search" />
-                                                    </IconButton>
+                                                    {implantLoading ? (
+                                                        <CircularProgress size={18} />
+                                                    ) : (
+                                                        <IconButton color="inherit">
+                                                            <Icon icon="mdi:search" />
+                                                        </IconButton>
+                                                    )}
                                                 </InputAdornment>
                                             )
                                         }}
@@ -1492,16 +1524,31 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
                                                                 )}
                                                             </Box>
                                                         }
+                                                        // control={
+                                                        //     <Checkbox
+                                                        //         checked={!!addOnState[addOn.code]}
+                                                        //         onChange={(e) => {
+                                                        //             const checked = e.target.checked;
+                                                        //             field.onChange(checked);
+                                                        //             handleAddOnToggle(addOn.code, checked, e);
+                                                        //         }}
+                                                        //         sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                        //     />
+                                                        // }
                                                         control={
-                                                            <Checkbox
-                                                                checked={!!addOnState[addOn.code]}
-                                                                onChange={(e) => {
-                                                                    const checked = e.target.checked;
-                                                                    field.onChange(checked);
-                                                                    handleAddOnToggle(addOn.code, checked, e);
-                                                                }}
-                                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                                            />
+                                                            addOnLoading === addOn.code ? (
+                                                                <CircularProgress size={20} />
+                                                            ) : (
+                                                                <Checkbox
+                                                                    checked={!!addOnState[addOn.code]}
+                                                                    onChange={(e) => {
+                                                                        const checked = e.target.checked;
+                                                                        field.onChange(checked);
+                                                                        handleAddOnToggle(addOn.code, checked, e);
+                                                                    }}
+                                                                    sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                                />
+                                                            )
                                                         }
                                                     />
                                                 )}
