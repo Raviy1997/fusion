@@ -254,7 +254,6 @@ const AclGuard = props => {
       !isActivityLoading;
 
     if (!isReady) {
-      // return <Spinner />;
       return <TransparentSpinner />;
     }
     const rawMenuAccess =
