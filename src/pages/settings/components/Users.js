@@ -2608,7 +2608,15 @@ const Users = () => {
             {/* INVITE NEW MEMBER */}
             <Dialog
                 open={openAddCategory}
-                onClose={handleCloseAddRole}
+                onClose={(event, reason) => {
+                    if (
+                        reason === 'backdropClick' ||
+                        reason === 'escapeKeyDown'
+                    ) {
+                        return;
+                    }
+                    handleCloseAddRole()
+                }}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
@@ -2720,7 +2728,15 @@ const Users = () => {
             {/* ACTIVATE/DEACTIVATE USER */}
             <Dialog
                 open={openDeactivate}
-                onClose={handleClickCloseDeactivate}
+                onClose={(event, reason) => {
+                    if (
+                        reason === 'backdropClick' ||
+                        reason === 'escapeKeyDown'
+                    ) {
+                        return;
+                    }
+                    handleClickCloseDeactivate()
+                }}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
@@ -2748,7 +2764,15 @@ const Users = () => {
             {/* LOGIN AS */}
             <Dialog
                 open={openLogin}
-                onClose={handleClickCloseLogin}
+                onClose={(event, reason) => {
+                    if (
+                        reason === 'backdropClick' ||
+                        reason === 'escapeKeyDown'
+                    ) {
+                        return;
+                    }
+                    handleClickCloseLogin()
+                }}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
@@ -2778,7 +2802,13 @@ const Users = () => {
             {/* RESET PASSWORD */}
             <Dialog
                 open={openResetPassword}
-                onClose={() => {
+                onClose={(event, reason) => {
+                    if (
+                        reason === 'backdropClick' ||
+                        reason === 'escapeKeyDown'
+                    ) {
+                        return;
+                    }
                     handleClickCloseResetPassword()
                     reset()
                 }}
@@ -2839,7 +2869,15 @@ const Users = () => {
             <Dialog
                 className="lg-modal-popup"
                 open={openEditUser}
-                onClose={handleClickCloseEditUser}
+                onClose={(event, reason) => {
+                    if (
+                        reason === 'backdropClick' ||
+                        reason === 'escapeKeyDown'
+                    ) {
+                        return;
+                    }
+                    handleClickCloseEditUser();
+                }}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
@@ -4626,7 +4664,15 @@ const Users = () => {
             <Dialog Dialog
                 className="lg-modal-popup"
                 open={openAccountApproval}
-                onClose={handleClickCloseAccountApproval}
+                onClose={(event, reason) => {
+                    if (
+                        reason === 'backdropClick' ||
+                        reason === 'escapeKeyDown'
+                    ) {
+                        return;
+                    }
+                    handleClickCloseAccountApproval();
+                }}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }
                 }
@@ -5359,9 +5405,17 @@ const Users = () => {
 
 
             {/* EXPORT ALL USERS */}
-            < Dialog
+            <Dialog
                 open={openExportUser}
-                onClose={handleClickCloseExportUser}
+                onClose={(event, reason) => {
+                    if (
+                        reason === 'backdropClick' ||
+                        reason === 'escapeKeyDown'
+                    ) {
+                        return;
+                    }
+                    handleClickCloseExportUser();
+                }}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }
                 }
@@ -5391,7 +5445,15 @@ const Users = () => {
             {/* SHIPPING ADDRESS  */}
             <Dialog
                 open={openShippingAddress}
-                onClose={handleClickCloseShippingAddress}
+                onClose={(event, reason) => {
+                    if (
+                        reason === 'backdropClick' ||
+                        reason === 'escapeKeyDown'
+                    ) {
+                        return;
+                    }
+                    handleClickCloseShippingAddress();
+                }}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
