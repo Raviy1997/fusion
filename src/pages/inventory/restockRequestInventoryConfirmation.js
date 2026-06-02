@@ -1343,7 +1343,7 @@ const restockRequestInventoryConfirmation = () => {
                                         <Button variant="contained" type='submit' disabled={isDisabled || restockNotNeededLoading || requestRestockLoading}> {requestRestockLoading ? (
                                             <>
                                                 <CircularProgress size={18} color="inherit" />
-                                                &nbsp;Requesting...
+                                                &nbsp;Request Restock
                                             </>
                                         ) : (
                                             'Request Restock'
@@ -2027,7 +2027,7 @@ const restockRequestInventoryConfirmation = () => {
                                         }>  {requestRestockLoading ? (
                                             <>
                                                 <CircularProgress size={18} color="inherit" />
-                                                &nbsp;Requesting...
+                                                &nbsp;Request Restock
                                             </>
                                         ) : (
                                             'Request Restock'
