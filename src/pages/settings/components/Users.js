@@ -2044,7 +2044,7 @@ const Users = () => {
     //APPROVED USERS
     const [paginationUserApproved, setPaginationUserApproved] = useState({ pageIndex: 0, pageSize: 10 });
     const memoizedColumnsUserApproved = useMemo(() => formColumns || [], [formColumns])
-    const [userApprovedGlobalFilter, setuserApprovedGlobalFilter] = useState('tarunsharma192@gmail.com');
+    const [userApprovedGlobalFilter, setuserApprovedGlobalFilter] = useState('');
     const [userApprovedSorting, setUserApprovedSorting] = useState([])
 
 
