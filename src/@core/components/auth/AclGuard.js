@@ -255,7 +255,7 @@ const AclGuard = props => {
 
     if (!isReady) {
       // return <Spinner />;
-      return <TransparentSpinner/>;
+      return <TransparentSpinner />;
     }
     const rawMenuAccess =
       auth?.user?.custom_menu_accessibility && auth?.user.custom_menu_accessibility.length > 0
