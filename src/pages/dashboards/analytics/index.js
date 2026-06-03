@@ -45,6 +45,7 @@ import Link from 'next/link';
 import Head from 'next/head';
 import { useDashboardLoading } from 'src/context/DashboardLoadingContext';
 import { useWidgetPermissions } from 'src/hooks/permissions/widgetPermissions';
+
 // import Script from 'next/script';
 // import ManualApexChart from '../ApexChart';
 // import MixedGroupedStackChart from '../ApexChart';
@@ -191,6 +192,7 @@ const index = () => {
     tableLoadingUpMom,
     topProductsLoading
   ]);
+
   // useEffect(() => {
   //   const isLoading =
   //     (productCategory.loading && !graphLoading) ||
@@ -298,6 +300,7 @@ const index = () => {
   const bubbleY = saved2025.map((val, i) => (val ? mtd2025[i] + val : null));
 
   const categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
   const bubbleData = categories?.map((month, i) =>
     bubbleY[i] !== null
       ? { x: month, y: bubbleY[i], total: parseInt(mtd2025[i]) + parseInt(saved2025[i]), }
@@ -361,7 +364,8 @@ const index = () => {
             if (name === '2025' || name === '2025 Saved') {
               return `$${(total || 0).toLocaleString()}`;
             }
-            return `$${(Number(value) || 0).toLocaleString()}`;
+            
+return `$${(Number(value) || 0).toLocaleString()}`;
           },
         },
       },
@@ -506,6 +510,7 @@ const index = () => {
           offsetY: 0,
           style: {
             fontSize: "15px",
+
             // fontFamily: "Times New Roman, Times, serif",
             fontWeight: 100,
           },
@@ -689,7 +694,8 @@ const index = () => {
     if (!doctor && allPhysicians?.length) {
       doctor = allPhysicians.find((p) => {
         const pname = (p?.name || p?.full_name || "").toLowerCase();
-        return (
+        
+return (
           pname === key ||
           pname.includes(key) ||
           key.includes(pname)
@@ -724,7 +730,8 @@ const index = () => {
         .toLowerCase();
       if (key) map[key] = p;
     });
-    return map;
+    
+return map;
   }, [allPhysicians]);
 
 
@@ -995,7 +1002,8 @@ const index = () => {
       formatter: (val) => {
         if (val > 0) return `${val}% ^`
         if (val < 0) return `${val}% v`
-        return "0% ^"
+        
+return "0% ^"
       }
     },
     xaxis: {
@@ -1022,7 +1030,8 @@ const index = () => {
         formatter: (value) => {
           if (value > 0) return `${value}% ^`
           if (value < 0) return `${value}% v`
-          return "0% ^"
+          
+return "0% ^"
         }
       }
     }
@@ -1204,6 +1213,7 @@ const index = () => {
 
 
   const allRegionalUsers = (filteredDashboard?.regional_users ?? dashboardData?.regional_users) || [];
+
   const updatedMyTopDoctorsOptions =
     allPhysicians?.length > 1
       ? [{ npi: "-1", full_name: "All doctors", isDefault: true }, ...allPhysicians]
@@ -1358,6 +1368,7 @@ const index = () => {
     facility: { title: 'Top 10 Product Usage by Facility', allLabel: 'All Facilities' },
     region: { title: 'Regions by Top Product Usage', allLabel: 'All Regions' }
   }
+
   const DATE_KEY_MAP = {
     "All-Time": "all_time",
     "Year-to-date": "ytd",
@@ -1367,6 +1378,7 @@ const index = () => {
   };
 
   const DATE_OPTIONS = ['All-Time', 'Year-to-date', '90 Days', '30 Days', '15 Days'];
+
   const ALL_OPTIONS = {
     doctor: { label: "All Doctors", value: "all_doctor" },
     distributor: { label: "All Distributors", value: "all_distributor" },
@@ -1396,7 +1408,8 @@ const index = () => {
 
     const getProductValue = (products, productName) => {
       const value = products?.[productName]?.[dateKey];
-      return value || 0;
+      
+return value || 0;
     };
 
     const dataWithTotals = rawData.map(item => {
@@ -1570,6 +1583,7 @@ const index = () => {
   }, [topPerformersCategories, isMobile, products]);
 
   const selectedProductCategory = watch("productCategory");
+
   const filteredDoctorsOptions = useMemo(() => {
     if (!selectedProductCategory || selectedProductCategory.isDefault) {
       return updatedMyTopDoctorsOptions;
@@ -1607,7 +1621,8 @@ const index = () => {
   useEffect(() => {
     if (!didMountRef.current) {
       didMountRef.current = true;
-      return;
+      
+return;
     }
     const currentId = watchedDistributors?.lg_id;
     if (!currentId || locationGroupsData.length === 0) return;
@@ -1657,7 +1672,8 @@ const index = () => {
       const optionsEqual =
         prev.length === finalOptions.length &&
         prev.every((opt, i) => String(opt.id) === String(finalOptions[i].id));
-      return optionsEqual ? prev : finalOptions;
+      
+return optionsEqual ? prev : finalOptions;
     });
 
     const allSelectedValid = watchedSalesPerson.every(sel =>
@@ -1702,7 +1718,8 @@ const index = () => {
       if (!didMountDivisionRef.current) {
         didMountDivisionRef.current = true;
         prevDivisionIdRef.current = divisionId;
-        return;
+        
+return;
       }
       if (prevDivisionIdRef.current === divisionId) return;
 
@@ -1776,7 +1793,8 @@ const index = () => {
     if (!didMountRegionalRef.current) {
       didMountRegionalRef.current = true;
       prevRegionalIdRef.current = regionalUserId;
-      return;
+      
+return;
     }
 
     if (prevRegionalIdRef.current === regionalUserId) return;
@@ -1882,14 +1900,16 @@ const index = () => {
   const paginatedDoctorAlertsRows = useMemo(() => {
     const start = doctorAlertsPaginationModel.pageIndex * doctorAlertsPaginationModel.pageSize;
     const end = start + doctorAlertsPaginationModel.pageSize;
-    return sortedDoctorAlertsRows.slice(start, end);
+    
+return sortedDoctorAlertsRows.slice(start, end);
   }, [sortedDoctorAlertsRows, doctorAlertsPaginationModel]);
 
   const filteredYoyDownRows = useMemo(() => {
     if (!searchTextYoyDown) return yoyDownData
 
     const lowerSearch = searchTextYoyDown.toLowerCase()
-    return yoyDownData?.filter(row => {
+    
+return yoyDownData?.filter(row => {
       return (
         row?.npi?.toString().toLowerCase().includes(lowerSearch) ||
         row?.doctor_name?.toLowerCase().includes(lowerSearch) ||
@@ -1902,7 +1922,8 @@ const index = () => {
     if (!searchTextYoyUp) return yoyUpData;
 
     const lowerSearch = searchTextYoyUp.toLowerCase();
-    return yoyUpData?.filter(row =>
+    
+return yoyUpData?.filter(row =>
       Object.values(row).some(value =>
         String(value).toLowerCase().includes(lowerSearch)
       )
@@ -1914,7 +1935,8 @@ const index = () => {
     if (!searchTextMomDown) return momDownData;
 
     const lowerSearch = searchTextMomDown.toLowerCase();
-    return momDownData?.filter(row =>
+    
+return momDownData?.filter(row =>
       Object.values(row).some(value =>
         String(value).toLowerCase().includes(lowerSearch)
       )
@@ -1926,7 +1948,8 @@ const index = () => {
     if (!searchTextMomUp) return momUpData;
 
     const lowerSearch = searchTextMomUp.toLowerCase();
-    return momUpData?.filter(row =>
+    
+return momUpData?.filter(row =>
       Object.values(row).some(value =>
         String(value).toLowerCase().includes(lowerSearch)
       )
@@ -1938,7 +1961,8 @@ const index = () => {
     if (!searchTextYoyDown) return yoyDownDistData
 
     const lowerSearch = searchTextYoyDown.toLowerCase()
-    return yoyDownDistData?.filter(row =>
+    
+return yoyDownDistData?.filter(row =>
       Object.values(row).some(value =>
         String(value).toLowerCase().includes(lowerSearch)
       )
@@ -1949,7 +1973,8 @@ const index = () => {
     if (!searchTextYoyUp) return yoyUpDistData;
 
     const lowerSearch = searchTextYoyUp.toLowerCase();
-    return yoyUpDistData?.filter(row =>
+    
+return yoyUpDistData?.filter(row =>
       Object.values(row).some(value =>
         String(value).toLowerCase().includes(lowerSearch)
       )
@@ -1961,7 +1986,8 @@ const index = () => {
     if (!searchTextMomDown) return momDownDistData;
 
     const lowerSearch = searchTextMomDown.toLowerCase();
-    return momDownDistData?.filter(row =>
+    
+return momDownDistData?.filter(row =>
       Object.values(row).some(value =>
         String(value).toLowerCase().includes(lowerSearch)
       )
@@ -1973,7 +1999,8 @@ const index = () => {
     if (!searchTextMomUp) return momUpDistData;
 
     const lowerSearch = searchTextMomUp.toLowerCase();
-    return momUpDistData?.filter(row =>
+    
+return momUpDistData?.filter(row =>
       Object.values(row).some(value =>
         String(value).toLowerCase().includes(lowerSearch)
       )
@@ -1985,7 +2012,8 @@ const index = () => {
     if (!searchTextExpenseReport) return expenseReportsData;
 
     const lowerSearch = searchTextExpenseReport.toLowerCase();
-    return expenseReportsData?.filter(row =>
+    
+return expenseReportsData?.filter(row =>
       Object.values(row).some(value =>
         String(value).toLowerCase().includes(lowerSearch)
       )
@@ -2105,7 +2133,8 @@ const index = () => {
       headerName: 'Doctor',
       renderCell: params => {
         const { row } = params
-        return (
+        
+return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -2123,7 +2152,8 @@ const index = () => {
       headerName: yoyDownHeaders.ly || 'Loading...',
       renderCell: params => {
         const { row } = params
-        return (
+        
+return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -2142,7 +2172,8 @@ const index = () => {
 
       renderCell: params => {
         const { row } = params
-        return (
+        
+return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -2189,7 +2220,8 @@ const index = () => {
       headerName: 'Doctor',
       renderCell: params => {
         const { row } = params
-        return (
+        
+return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -2208,7 +2240,8 @@ const index = () => {
 
       renderCell: params => {
         const { row } = params
-        return (
+        
+return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -2227,7 +2260,8 @@ const index = () => {
 
       renderCell: params => {
         const { row } = params
-        return (
+        
+return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -2270,7 +2304,8 @@ const index = () => {
       headerName: 'Doctor',
       renderCell: params => {
         const { row } = params
-        return (
+        
+return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -2288,7 +2323,8 @@ const index = () => {
       headerName: momDownHeaders.lm || 'Loading...',
       renderCell: params => {
         const { row } = params
-        return (
+        
+return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -2307,7 +2343,8 @@ const index = () => {
 
       renderCell: params => {
         const { row } = params
-        return (
+        
+return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -2350,7 +2387,8 @@ const index = () => {
       headerName: 'Doctor',
       renderCell: params => {
         const { row } = params
-        return (
+        
+return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -2368,7 +2406,8 @@ const index = () => {
       headerName: momUpHeaders.lm || 'Loading...',
       renderCell: params => {
         const { row } = params
-        return (
+        
+return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -2386,7 +2425,8 @@ const index = () => {
       headerName: momUpHeaders.cm || 'Loading...',
       renderCell: params => {
         const { row } = params
-        return (
+        
+return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -2429,7 +2469,8 @@ const index = () => {
       headerName: 'Distributor',
       renderCell: params => {
         const { row } = params;
-        return (
+        
+return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
               {row.distributor}
@@ -2448,7 +2489,8 @@ const index = () => {
       valueGetter: params => Number(params.row.last_year_sales) || 0,
       renderCell: params => {
         const { row } = params;
-        return (
+        
+return (
           <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
             ${Number(row.last_year_sales).toLocaleString()}
           </Typography>
@@ -2465,7 +2507,8 @@ const index = () => {
       valueGetter: params => Number(params.row.current_year_sales) || 0,
       renderCell: params => {
         const { row } = params;
-        return (
+        
+return (
           <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
             ${Number(row.current_year_sales).toLocaleString()}
           </Typography>
@@ -2480,7 +2523,8 @@ const index = () => {
       valueGetter: params => Number(params.row.change) || 0,
       renderCell: params => {
         const changeValue = Number(params.row.change) || 0;
-        return (
+        
+return (
           <Typography
             variant='body2'
             sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }}
@@ -2502,7 +2546,8 @@ const index = () => {
       valueGetter: params => Number(params.row.percent) || 0,
       renderCell: params => {
         const percentValue = Number(params.row.percent) || 0;
-        return (
+        
+return (
           <Typography
             variant='body2'
             sx={{
@@ -2571,7 +2616,8 @@ const index = () => {
       valueGetter: params => Number(params.row.change) || 0,
       renderCell: params => {
         const changeValue = Number(params.row.change) || 0;
-        return (
+        
+return (
           <Typography
             variant='body2'
             sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }}
@@ -2589,7 +2635,8 @@ const index = () => {
       valueGetter: params => Number(params.row.percent) || 0,
       renderCell: params => {
         const percentValue = Number(params.row.percent) || 0;
-        return (
+        
+return (
           <Typography
             variant='body2'
             sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }}
@@ -2649,7 +2696,8 @@ const index = () => {
       valueGetter: params => Number(params.row.change) || 0,
       renderCell: params => {
         const changeValue = Number(params.row.change) || 0;
-        return (
+        
+return (
           <Typography
             variant='body2'
             sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }}
@@ -2671,7 +2719,8 @@ const index = () => {
       valueGetter: params => Number(params.row.percent) || 0,
       renderCell: params => {
         const percentValue = Number(params.row.percent) || 0;
-        return (
+        
+return (
           <Typography
             variant='body2'
             sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }}
@@ -2732,7 +2781,8 @@ const index = () => {
       valueGetter: params => Number(params.row.change) || 0,
       renderCell: params => {
         const changeValue = Number(params.row.change) || 0;
-        return (
+        
+return (
           <Typography
             variant='body2'
             sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }}
@@ -2750,7 +2800,8 @@ const index = () => {
       valueGetter: params => Number(params.row.percent) || 0,
       renderCell: params => {
         const percentValue = Number(params.row.percent) || 0;
-        return (
+        
+return (
           <Typography
             variant='body2'
             sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }}
@@ -3164,7 +3215,8 @@ const index = () => {
       return [...expenseReportFilteredData].sort((a, b) => {
         const aVal = (a.expense_name ?? '').toString().trim().toLowerCase();
         const bVal = (b.expense_name ?? '').toString().trim().toLowerCase();
-        return aVal.localeCompare(bVal, undefined, { sensitivity: 'base' });
+        
+return aVal.localeCompare(bVal, undefined, { sensitivity: 'base' });
       });
     }
 
@@ -3180,7 +3232,8 @@ const index = () => {
       if (id === 'date') {
         const aDate = new Date(aVal);
         const bDate = new Date(bVal);
-        return desc ? bDate - aDate : aDate - bDate;
+        
+return desc ? bDate - aDate : aDate - bDate;
       }
 
       if (!isNaN(aVal) && !isNaN(bVal)) {
@@ -3196,7 +3249,8 @@ const index = () => {
 
   const paginatedData = useMemo(() => {
     const start = pagination.pageIndex * pagination.pageSize;
-    return sortedData.slice(start, start + pagination.pageSize);
+    
+return sortedData.slice(start, start + pagination.pageSize);
   }, [sortedData, pagination]);
   const [tableLoadingDistUp, setTableLoadingDistUp] = useState(false);
   const [tableLoading, setTableLoading] = useState(false);
@@ -3386,6 +3440,7 @@ const index = () => {
       setTableLoading(false);
     }
   };
+
   const docTrendingUpYoY = async (event, field) => {
     setTableLoadingUp(true);
 
@@ -4251,24 +4306,30 @@ const index = () => {
                     const handleChange = (_, newValue) => {
                       if (!newValue) {
                         field.onChange(defaultDivisionOption);
-                        return;
+                        
+return;
                       }
                       if (newValue.isDefault) {
                         field.onChange(defaultDivisionOption);
-                        return;
+                        
+return;
                       }
                       field.onChange(newValue);
                     };
 
                     const value = field.value || defaultDivisionOption;
+
                     const sortedOptions = useMemo(() => {
                       const defaultOption = updatedDivisionsData.find(opt => opt.isDefault);
+
                       const others = updatedDivisionsData
                         .filter(opt => !opt.isDefault)
                         .sort((a, b) => a.division_name.localeCompare(b.division_name));
-                      return defaultOption ? [defaultOption, ...others] : others;
+                      
+return defaultOption ? [defaultOption, ...others] : others;
                     }, [updatedDivisionsData]);
-                    return (
+                    
+return (
                       <CustomAutocomplete
                         options={sortedOptions}
                         sx={{ width: '100%' }}
@@ -4307,6 +4368,7 @@ const index = () => {
                     control={control}
                     render={({ field }) => {
                       const value = field.value || defaultRegionalsOption;
+
                       const filteredRegionals = useMemo(
                         () =>
                           dynamicRegionalOptions.filter((r) =>
@@ -4317,6 +4379,7 @@ const index = () => {
                       const [menuOpen, setMenuOpen] = useState(false);
                       const [highlightIndex, setHighlightIndex] = useState(-1);
                       const menuItemRefs = useRef([]);
+
                       const chooseItem = (regional) => {
                         if (!regional) return;
                         field.onChange(regional);
@@ -4324,6 +4387,7 @@ const index = () => {
                         setMenuOpen(false);
                         setHighlightIndex(-1);
                       };
+
                       const handleInputChange = (e) => {
                         setRegionalSearchTerm(e.target.value);
                         setMenuOpen(true);
@@ -4351,12 +4415,14 @@ const index = () => {
                         }
                       };
                       const handleSelectOpen = () => setMenuOpen(true);
+
                       const handleSelectClose = () => {
                         setMenuOpen(false);
                         setHighlightIndex(-1);
                         setRegionalSearchTerm('')
                       };
-                      return (
+                      
+return (
                         <CustomTextField
                           select
                           fullWidth
@@ -4364,6 +4430,7 @@ const index = () => {
                           value={value.userid}
                           onChange={(e) => {
                             const val = e.target.value;
+
                             const selectedRegional =
                               dynamicRegionalOptions.find((r) => String(r.userid) === String(val)) ||
                               defaultRegionalsOption;
@@ -4439,11 +4506,14 @@ const index = () => {
                       if (updatedLocationGroupsData.length === 1) {
                         return updatedLocationGroupsData;
                       }
+
                       const others = updatedLocationGroupsData
                         .filter(d => !d.isDefault)
                         .sort((a, b) => a.lg_name.localeCompare(b.lg_name));
-                      return [defaultOption, ...others];
+                      
+return [defaultOption, ...others];
                     }, [updatedLocationGroupsData]);
+
                     const filteredDistributors = useMemo(
                       () =>
                         sortedDistributors.filter((d) =>
@@ -4451,6 +4521,7 @@ const index = () => {
                         ),
                       [sortedDistributors, distributorSearchTerm]
                     );
+
                     const sortedFilteredDistributors = useMemo(() => {
                       if (!Array.isArray(filteredDistributors)) return [];
                       const defaultItem = filteredDistributors.find(d => d.isDefault);
@@ -4464,6 +4535,7 @@ const index = () => {
                           active.push(d);
                         }
                       });
+
                       const sortByName = (a, b) =>
                         a.lg_name
                           .replace(' - Inactive', '')
@@ -4472,13 +4544,15 @@ const index = () => {
                           });
                       active.sort(sortByName);
                       inactive.sort(sortByName);
-                      return defaultItem
+                      
+return defaultItem
                         ? [defaultItem, ...active, ...inactive]
                         : [...active, ...inactive];
                     }, [filteredDistributors]);
                     const [menuOpen, setMenuOpen] = useState(false);
                     const [highlightIndex, setHighlightIndex] = useState(-1);
                     const menuItemRefs = useRef([]);
+
                     const chooseItem = (dist) => {
                       if (!dist) return;
                       field.onChange(dist);
@@ -4486,10 +4560,12 @@ const index = () => {
                       setMenuOpen(false);
                       setHighlightIndex(-1);
                     };
+
                     const handleInputChange = (e) => {
                       setDistributorSearchTerm(e.target.value);
                       setMenuOpen(true);
                     };
+
                     const handleSearchKeyDown = (e) => {
                       e.stopPropagation();
                       const max = sortedFilteredDistributors.length - 1;
@@ -4511,6 +4587,7 @@ const index = () => {
                       }
                     };
                     const handleSelectOpen = () => setMenuOpen(true);
+
                     const handleSelectClose = () => {
                       setMenuOpen(false);
                       setHighlightIndex(-1);
@@ -4523,7 +4600,8 @@ const index = () => {
                         });
                       }
                     }, [updatedLocationGroupsData, setValue]);
-                    return (
+                    
+return (
                       <CustomTextField
                         select
                         fullWidth
@@ -4585,10 +4663,12 @@ const index = () => {
                         {sortedFilteredDistributors.map((dist, index) => {
                           const isInactive = dist.lg_name?.includes('- Inactive');
                           const isHighlighted = index === highlightIndex;
+
                           const displayName = isInactive
                             ? dist.lg_name.replace(' - Inactive', '')
                             : dist.lg_name;
-                          return (
+                          
+return (
                             <MenuItem
                               key={dist.lg_id}
                               value={dist.lg_id}
@@ -4637,18 +4717,22 @@ const index = () => {
                   control={control}
                   render={({ field }) => {
                     const value = field.value?.[0] || null;
+
                     const allSalesPersonOptions = useMemo(
                       () => [defaultSalesPersonOption, ...dynamicSalesPersonOptions],
                       [dynamicSalesPersonOptions]
                     );
+
                     const filteredSalesPersons = useMemo(() => {
                       return allSalesPersonOptions.filter((sp) => {
                         if (sp.isDefault) return true;
-                        return sp.name
+                        
+return sp.name
                           .toLowerCase()
                           .includes(salesPersonSearchTerm.toLowerCase());
                       });
                     }, [allSalesPersonOptions, salesPersonSearchTerm]);
+
                     const sortedFilteredSalesPersons = useMemo(() => {
                       if (!Array.isArray(filteredSalesPersons)) return [];
                       const defaultOption = filteredSalesPersons.find(sp => sp.isDefault);
@@ -4662,6 +4746,7 @@ const index = () => {
                           active.push(sp);
                         }
                       });
+
                       const sortByName = (a, b) =>
                         a.name
                           .replace(' - Inactive', '')
@@ -4672,13 +4757,15 @@ const index = () => {
                           );
                       active.sort(sortByName);
                       inactive.sort(sortByName);
-                      return defaultOption
+                      
+return defaultOption
                         ? [defaultOption, ...active, ...inactive]
                         : [...active, ...inactive];
                     }, [filteredSalesPersons]);
                     const [menuOpen, setMenuOpen] = useState(false);
                     const [highlightIndex, setHighlightIndex] = useState(-1);
                     const menuItemRefs = useRef([]);
+
                     const chooseItem = (sp) => {
                       if (!sp) return;
                       field.onChange([sp]);
@@ -4686,10 +4773,12 @@ const index = () => {
                       setMenuOpen(false);
                       setHighlightIndex(-1);
                     };
+
                     const handleInputChange = (e) => {
                       setSalesPersonSearchTerm(e.target.value);
                       setMenuOpen(true);
                     };
+
                     const handleSearchKeyDown = (e) => {
                       e.stopPropagation();
                       const max = sortedFilteredSalesPersons.length - 1;
@@ -4712,6 +4801,7 @@ const index = () => {
                     };
 
                     const handleSelectOpen = () => setMenuOpen(true);
+
                     const handleSelectClose = () => {
                       setMenuOpen(false);
                       setHighlightIndex(-1);
@@ -4780,10 +4870,12 @@ const index = () => {
                         {sortedFilteredSalesPersons.map((sp, index) => {
                           const isInactive = sp.name?.includes('- Inactive');
                           const isHighlighted = index === highlightIndex;
+
                           const displayName = isInactive
                             ? sp.name.replace(' - Inactive', '')
                             : sp.name;
-                          return (
+                          
+return (
                             <MenuItem
                               key={sp.id}
                               value={sp.id}
@@ -5038,7 +5130,7 @@ const index = () => {
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
                   <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Alerts
                   </Typography>
-                  <Typography variant='body' sx={{ display: 'flex', gap: 2, fontSize: 16 }}>From last 30 days
+                  <Typography variant='body' sx={{ display: 'flex', gap: 2, fontSize: 16 }}>From last fiveYear 30 days
                   </Typography>
                 </Box>
 
@@ -5061,7 +5153,8 @@ const index = () => {
                         const next = typeof updater === "function" ? updater(prev) : updater;
                         if (!next || next.length === 0) return [];
                         const last = next[next.length - 1];
-                        return last ? [last] : [];
+                        
+return last ? [last] : [];
                       });
                     }}
                     positionActionsColumn="last"
@@ -5262,6 +5355,7 @@ const index = () => {
                           { id: ALL_OPTIONS[view].value, name: ALL_OPTIONS[view].label },
                           ...usageOptions,
                         ];
+
                         const matchedValue =
                           entityOptions.find(opt => String(opt.id) === String(field.value)) ||
                           entityOptions[0];
@@ -5341,6 +5435,7 @@ const index = () => {
                       item?.data?.some(val => val > 0)
                     ) ? (
                       <ReactApexChart
+
                         // options={topPerformersChartOptions}
                         options={{
                           ...topPerformersChartOptions,
@@ -5763,7 +5858,8 @@ const index = () => {
                         const handleChange = (_, newValue) => {
                           if (!newValue) {
                             field.onChange(defaultProductOption);
-                            return;
+                            
+return;
                           }
 
                           field.onChange(newValue);
@@ -5810,12 +5906,14 @@ const index = () => {
                         const handleChange = (_, newValue) => {
                           if (!newValue) {
                             field.onChange(defaultMyDoctorsValue);
-                            return;
+                            
+return;
                           }
 
                           if (newValue?.isDefault) {
                             field.onChange(defaultMyDoctorsValue);
-                            return;
+                            
+return;
                           }
 
                           field.onChange(newValue);
@@ -5834,7 +5932,8 @@ const index = () => {
                             getOptionLabel={(option) => {
                               if (typeof option === 'string') return option;
                               if (!option || typeof option !== 'object') return '';
-                              return option.full_name || option.label || '';
+                              
+return option.full_name || option.label || '';
                             }}
                             slotProps={{
                               popper: {
@@ -6053,12 +6152,14 @@ const index = () => {
                         const handleChange = (_, newValue) => {
                           if (!newValue) {
                             field.onChange(defaultMyDoctorsValue);
-                            return;
+                            
+return;
                           }
 
                           if (newValue?.isDefault) {
                             field.onChange(defaultMyDoctorsValue);
-                            return;
+                            
+return;
                           }
 
                           field.onChange(newValue);
@@ -6084,7 +6185,8 @@ const index = () => {
                             getOptionLabel={(option) => {
                               if (typeof option === 'string') return option;
                               if (!option || typeof option !== 'object') return '';
-                              return option.full_name || option.label || '';
+                              
+return option.full_name || option.label || '';
                             }}
                             value={matchedValue}
                             onChange={handleChange}
@@ -6700,12 +6802,14 @@ const index = () => {
                         const handleChange = (_, newValue) => {
                           if (!newValue) {
                             field.onChange(defaultRegionalValue);
-                            return;
+                            
+return;
                           }
 
                           if (newValue?.isDefault) {
                             field.onChange(defaultRegionalValue);
-                            return;
+                            
+return;
                           }
 
                           field.onChange(newValue);
@@ -6724,7 +6828,8 @@ const index = () => {
                             getOptionLabel={(option) => {
                               if (typeof option === 'string') return option;
                               if (!option || typeof option !== 'object') return '';
-                              return option.name || option.label || '';
+                              
+return option.name || option.label || '';
                             }}
                             value={matchedValue}
                             onChange={handleChange}
@@ -6794,7 +6899,8 @@ const index = () => {
                             const next = typeof updater === "function" ? updater(prev) : updater;
                             if (!next || next.length === 0) return [];
                             const last = next[next.length - 1];
-                            return last ? [last] : [];
+                            
+return last ? [last] : [];
                           });
                         }}
                         positionActionsColumn="last"
