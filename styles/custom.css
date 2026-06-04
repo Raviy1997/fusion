@@ -50,7 +50,7 @@ body header .MuiToolbar-root {
 }
 #__next h2,
 #__next .h2 {
-  font-size: 24.36px;
+  font-size: 28.36px;
 }
 
 #__next h3,
@@ -2671,10 +2671,13 @@ body .layout-vertical-nav:hover .vertical-sidebar .MuiTypography-caption.menu-ti
   text-align: left;
 }
 .layout-vertical-nav .fusion-logo-block .fo-logo-full {
-    display: none; 
+  display: none;
 }
-.layout-vertical-nav:hover .fusion-logo-block .fo-logo-full ,
-.layout-vertical-nav.drawer-expanded .fusion-logo-block .fo-logo-full  {display:block;opacity:1;}
+.layout-vertical-nav:hover .fusion-logo-block .fo-logo-full,
+.layout-vertical-nav.drawer-expanded .fusion-logo-block .fo-logo-full {
+  display: block;
+  opacity: 1;
+}
 /***************************************************************************media*****************************************************************************/
 
 @media (min-width: 0px) and (max-width: 567px) {
